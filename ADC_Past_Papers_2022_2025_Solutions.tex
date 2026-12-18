@@ -1,0 +1,1885 @@
+\documentclass[11pt, a4paper]{ctexart}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath, amssymb, bm}
+\usepackage{booktabs, array, multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, decorations.pathreplacing}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black]{hyperref}
+
+% ---- Color palette ----
+\definecolor{PrimaryBlue}{HTML}{1B4F72}
+\definecolor{AccentTeal}{HTML}{117864}
+\definecolor{SoftBg}{HTML}{F4F8FB}
+\definecolor{EnBg}{HTML}{F8F9FA}
+\definecolor{EnBorder}{HTML}{2E86C1}
+\definecolor{QBg}{HTML}{EEF2F7}
+
+% ---- Header & Footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray} UESTC4028 ADC Past Paper Solutions (2022--2025)}
+\fancyhead[R]{\small\color{gray} Glasgow College UESTC}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- Custom Boxes ----
+\newtcolorbox{enans}{
+  colback=EnBg,
+  colframe=EnBorder,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={English Model Answer（英文标准作答版）},
+  boxrule=0.7pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable
+}
+
+\newtcolorbox{qprompt}[1]{
+  enhanced,
+  colback=QBg,
+  colframe=PrimaryBlue!65,
+  colbacktitle=PrimaryBlue!14,
+  coltitle=PrimaryBlue!95!black,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt,
+  fontupper=\small,
+  breakable
+}
+
+\newcommand{\cnans}{\par\medskip\noindent\textbf{\color{AccentTeal}【中文详解】}\;}
+\newcommand{\sinc}{\operatorname{sinc}}
+
+\title{\bfseries\Large Advanced Digital Communication (UESTC4028)\\[4pt]
+2022--2025 往年真题全套详解与英文标准答案\\[4pt]
+\large 中英双语逐题对照版（Glasgow College UESTC）}
+\author{整理自课程笔记与历年真题（含 Python 数值校验与 TikZ 矢量作图）}
+\date{Compiled with XeLaTeX}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+% =====================================================================
+%                             2022 EXAM PAPER
+% =====================================================================
+\section{2022 年真题解答（Dec 9th, 2022）}
+
+\subsection*{Q1 [25 marks]}
+
+\begin{qprompt}{Q1 (a) [5 marks]}
+Explain how attenuation can be overcome in digital communication systems.\\
+（解释在数字通信系统中如何克服信号衰减。）
+\end{qprompt}
+
+\cnans
+信号在传输介质中传播时，振幅和功率随距离指数或按平方反比下降，称为衰减（Attenuation）。在数字通信系统中克服衰减的核心工程手段包括：
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{使用再生中继器（Regenerative Repeaters）}：这是数字通信相对于模拟通信的独特优势。沿链路每隔一定距离放置再生中继器，在信号被噪声淹没前进行抽样判决，重新生成干净、无失真的满幅数字脉冲发往下一段，避免普通放大器把噪声一并放大的问题。
+  \item \textbf{提高发射功率与天线增益}：增大发射机输出功率 $P_t$，或在无线链路中使用高增益定向发射/接收天线（$G_t, G_r$）以提高接收端信噪比。
+  \item \textbf{放大器与均衡器（Amplifiers \& Equalizers）}：在接收前端使用低噪声放大器（LNA）补偿幅度损失，并使用信道均衡器补偿不同频率上的不均匀衰减（频率选择性衰落/失真）。
+  \item \textbf{信道编码与自适应调制（FEC \& AMC）}：通过前向纠错编码（FEC）获取编码增益，或在深衰减下回退到更低阶调制（如 BPSK）以降低所需信噪比门限。
+\end{enumerate}
+
+\begin{enans}
+Attenuation in digital communication systems can be overcome through the following measures:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Regenerative repeaters:} Placed periodically along the transmission link, they detect the attenuated binary symbols before noise dominates and regenerate clean, full-amplitude pulses without accumulating noise.
+  \item \textbf{Increasing transmit power and antenna gain:} Raising $P_t$ or employing high-gain directional antennas ($G_t, G_r$) compensates for path loss over long distances.
+  \item \textbf{Low-noise amplification and equalization:} Using amplifiers (e.g., LNA) at the receiver to boost signal strength and equalizers to compensate for frequency-dependent attenuation.
+  \item \textbf{Channel coding (FEC) and lower-order modulation:} Adding controlled redundancy provides coding gain so that reliable detection is still achieved at lower received signal power.
+\end{itemize}
+\end{enans}
+
+\begin{qprompt}{Q1 (b) [15 marks]}
+A communication system is designed to operate on phase shift keying (PSK) with 2 bits representing 1 symbol.\\
+i. How many symbols are there in this type of modulation? [2]\\
+ii. Calculate the phase separation between symbols. [4]\\
+iii. With the aid of a diagram, describe the operation of this type of modulator. [5]\\
+iv. Explain the main disadvantage of increasing the number of bits per symbol in PSK modulation. [4]
+\end{qprompt}
+
+\cnans
+每符号携带 $k = 2$ 比特的 PSK 即为四相相移键控（\textbf{QPSK} / 4-PSK）：
+\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{(i)} 符号总数 $M = 2^k = 2^2 = \mathbf{4}$ 个符号（对应比特组合 `00`、`01`、`10`、`11`）。
+  \item \textbf{(ii)} 各符号在圆周上均匀分布，相邻符号之间的相位间隔为
+  \[
+    \Delta\theta = \frac{360^\circ}{M} = \frac{360^\circ}{4} = \mathbf{90^\circ} \quad \left(\text{或 } \frac{2\pi}{4} = \frac{\pi}{2}\;\mathrm{rad}\right).
+  \]
+  \item \textbf{(iii)} \textbf{QPSK 调制器工作原理}：输入的串行二进制比特流先经\textbf{串并转换器（S/P）}拆分为两路并行比特流——同相支路（I 路，偶比特）和正交支路（Q 路，奇比特），每路速率降为原来的一半。两路分别映射为双极性不归零电平（$\pm 1$）后，I 路与同相载波 $\cos(2\pi f_c t)$ 相乘，Q 路与移相 $90^\circ$ 的正交载波 $\sin(2\pi f_c t)$（或 $-\sin(2\pi f_c t)$）相乘，最后经加法器合成为 QPSK 已调信号 $s(t) = I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t)$。
+  \item \textbf{(iv)} \textbf{增大每符号比特数 $k$ 的主要缺点}：符号总数 $M = 2^k$ 指数增长，但全部星座点仍挤在同一个恒定包络圆周上，导致相邻星座点之间的\textbf{相位间隔 $\Delta\theta = 360^\circ / M$ 和最小欧氏距离 $d_{\min} = 2\sqrt{E_s}\sin(\pi/M)$ 显著缩小}。因此抗噪声和相位抖动能力急剧下降，在相同 $E_b/N_0$ 下\textbf{误码率（BER/SER）显著升高}（或达到相同 BER 需更高发射功率），同时接收机复杂度和载波相位同步精度要求大幅提高。
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, node distance=1.1cm, font=\small]
+  \node (in) {Binary Input};
+  \node[draw, rectangle, minimum width=1.4cm, minimum height=1.2cm, right=0.8cm of in, align=center] (sp) {Serial-to-\\Parallel\\(S/P)};
+  \node[draw, rectangle, minimum width=1.4cm, minimum height=0.7cm, above right=0.4cm and 1.1cm of sp, align=center] (i_map) {Polar NRZ\\$I(t)$};
+  \node[draw, rectangle, minimum width=1.4cm, minimum height=0.7cm, below right=0.4cm and 1.1cm of sp, align=center] (q_map) {Polar NRZ\\$Q(t)$};
+  \node[draw, circle, inner sep=2pt, right=1.0cm of i_map] (mi) {$\times$};
+  \node[draw, circle, inner sep=2pt, right=1.0cm of q_map] (mq) {$\times$};
+  \node[draw, rectangle, minimum width=1.2cm, minimum height=0.6cm, below=0.55cm of mi, align=center] (osc) {Local\\Osc.};
+  \node[draw, rectangle, minimum width=1.0cm, minimum height=0.55cm, right=0.5cm of osc, font=\footnotesize] (shift) {$90^\circ$ Shift};
+  \node[draw, circle, inner sep=2pt, right=2.0cm of osc] (sum) {$+$};
+  \node[right=0.9cm of sum] (out) {QPSK $s(t)$};
+
+  \draw[->] (in) -- (sp);
+  \draw[->] (sp.east) -- ++(0.4,0) |- (i_map.west);
+  \draw[->] (sp.east) -- ++(0.4,0) |- (q_map.west);
+  \draw[->] (i_map) -- (mi);
+  \draw[->] (q_map) -- (mq);
+  \draw[->] (osc.north) -- node[left, font=\scriptsize] {$\cos(\omega_c t)$} (mi.south);
+  \draw[->] (osc.east) -- (shift.west);
+  \draw[->] (shift.south) |- node[pos=0.75, above, font=\scriptsize] {$-\sin(\omega_c t)$} (mq.east);
+  \draw[->] (mi.east) -| (sum.north);
+  \draw[->] (mq.south) -- ++(0,-0.35) -| (sum.south);
+  \draw[->] (sum) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item With $k = 2$ bits per symbol, the number of symbols is $M = 2^k = 2^2 = \mathbf{4}$ (QPSK).
+  \item Since the $M$ symbols are uniformly spaced around the $360^\circ$ ($2\pi\;\mathrm{rad}$) phase circle, the phase separation between adjacent symbols is:
+  \[
+    \Delta\theta = \frac{360^\circ}{4} = \mathbf{90^\circ} \quad \left(\frac{\pi}{2}\;\mathrm{rad}\right).
+  \]
+  \item \textbf{Operation of a QPSK modulator} (refer to the diagram above): The incoming serial binary data stream is split by a serial-to-parallel (S/P) converter into two parallel streams at half the bit rate: the in-phase ($I$) and quadrature ($Q$) channels. Each stream is converted into polar NRZ levels ($\pm 1$). The $I$ stream multiplies a carrier $\cos(2\pi f_c t)$, while the $Q$ stream multiplies a $90^\circ$ phase-shifted orthogonal carrier $-\sin(2\pi f_c t)$. The two modulated components are then summed to form the QPSK signal $s(t) = I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t)$, producing one of four distinct carrier phases corresponding to each 2-bit pair.
+  \item \textbf{Main disadvantage:} Increasing the number of bits per symbol $k$ increases the number of constellation points $M=2^k$ on the same constant-amplitude circle, which reduces the phase separation ($360^\circ/M$) and Euclidean distance between adjacent symbols. Consequently, the system becomes much more susceptible to noise and phase jitter, leading to a \textbf{higher Bit Error Rate (BER)} for a given $E_b/N_0$ (i.e., poorer power efficiency), as well as higher receiver and synchronization complexity.
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q1 (c) [5 marks]}
+List 5 features of a good communication system.\\
+（列举一个优秀通信系统的 5 项特征。）
+\end{qprompt}
+
+\cnans
+结合第 1 讲内容，优秀通信系统的典型特征可任选 5 项作答：高数据速率/吞吐量、高可靠性（低误码率）、高带宽/频谱效率、高功率/能量效率、低传输时延、低硬件复杂度与成本、良好的安全性与隐私保护、抗干扰能力强。
+
+\begin{enans}
+Five key features of a good communication system are:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{High reliability (low BER):} Accurate recovery of transmitted data even in the presence of noise and interference.
+  \item \textbf{High data rate (throughput):} Ability to transmit a large amount of information per unit time.
+  \item \textbf{High bandwidth (spectral) efficiency:} Maximizing bits/s/Hz to make economical use of limited spectrum.
+  \item \textbf{High power (energy) efficiency:} Achieving target BER with minimal transmit power / $E_b/N_0$.
+  \item \textbf{Low latency and low cost/complexity:} Minimal end-to-end delay with affordable, practical transceiver hardware (also strong security and wide coverage).
+\end{enumerate}
+\end{enans}
+
+% ---------- 2022 Q2 ----------
+\subsection*{Q2 [25 marks]}
+
+\begin{qprompt}{Q2 (a) [5 marks]}
+Compare and contrast Zero Forcing and Minimum Mean Squared Error (MMSE) equalization.\\
+（比较迫零（ZF）均衡与最小均方误差（MMSE）均衡的异同。）
+\end{qprompt}
+
+\cnans
+\textbf{相同点}：两者均为线性均衡器（常用横向 FIR 滤波器实现），旨在补偿多径信道引起的频率选择性衰落和码间干扰（ISI）。\\
+\textbf{不同点}：
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{设计准则}：ZF 强制令信道与均衡器级联响应为精确逆 $E(f)=1/H(f)$，完全消除（有限抽头范围内）的 ISI，但完全忽略噪声；MMSE 则最小化判决输出与期望符号之间的均方误差 $J = E[|e_k|^2]$，在“抑制 ISI”与“抑制噪声放大”之间取得最优折中。
+  \item \textbf{噪声放大}：在信道深衰落（$|H(f)|$ 很小）处，ZF 的增益 $1/H(f)$ 极大，导致严重的\textbf{噪声放大（Noise Enhancement）}；MMSE 因在分母加入了噪声项（$E_{\text{MMSE}}(f) = \frac{H^*(f)}{|H(f)|^2 + N_0}$），能有效避免深衰落处的噪声剧增。
+  \item \textbf{信噪比表现与复杂度}：低 SNR 时 MMSE 性能显著优于 ZF；高 SNR（噪声可忽略）时 MMSE 退化为 ZF。ZF 仅需信道响应即可求解，实现更简单；MMSE 还需估计噪声功率/SNR，计算复杂度略高。
+\end{itemize}
+
+\begin{enans}
+\textbf{Similarities:} Both Zero Forcing (ZF) and Minimum Mean Squared Error (MMSE) are linear equalization techniques designed to mitigate Inter-Symbol Interference (ISI) caused by frequency-selective multipath channels.
+
+\textbf{Differences:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Design criterion:} ZF completely inverts the channel response ($E(f) = 1/H(f)$) to force ISI to zero while ignoring noise. MMSE minimizes the total mean squared error $E[|e_k|^2]$, jointly balancing residual ISI and noise power.
+  \item \textbf{Noise enhancement:} When the channel has spectral nulls (deep fades), ZF heavily amplifies noise, degrading output SNR. MMSE avoids severe noise amplification by incorporating the noise variance into the filter coefficients.
+  \item \textbf{SNR performance \& complexity:} MMSE outperforms ZF at low-to-moderate SNR and converges to ZF at very high SNR. ZF is simpler to compute (only needs channel impulse response), whereas MMSE requires knowledge/estimation of the noise power (SNR) and has slightly higher complexity.
+\end{itemize}
+\end{enans}
+
+\begin{qprompt}{Q2 (b) [4 marks]}
+Explain why duplexers are needed in Frequency Division Duplexing (FDD).\\
+（解释频分双工（FDD）系统中为什么需要双工器。）
+\end{qprompt}
+
+\cnans
+在 FDD 系统中，发射机与接收机分别在两个独立频段上\textbf{同时工作}，且通常\textbf{共用同一副天线}。由于本地发射信号功率极强（如几十 dBm），而接收到的远端信号极其微弱（如 $-90\;\mathrm{dBm}$），若没有隔离，强发射信号会直接泄漏进接收通道，产生严重自干扰甚至使接收机低噪声放大器（LNA）饱和烧毁。双工器（Duplexer）实质上是一组高隔离度的双带通滤波器，它允许发射信号经天线向外辐射，同时阻止发射频段能量进入接收机，并让接收频段微弱信号顺利送入接收机。
+
+\begin{enans}
+In an FDD system, transmission and reception occur simultaneously on two separate frequency bands while typically sharing a single antenna. Because the local transmitted signal is vastly stronger than the weak incoming received signal, direct leakage from the transmitter into the receiver would cause severe self-interference and saturate (or damage) the receiver front-end. A \textbf{duplexer} (a pair of sharp, high-isolation band-pass filters) is required to isolate the transmit and receive paths in frequency—routing the high-power transmit signal to the antenna while blocking it from entering the receiver, and passing the weak receive band cleanly to the receiver.
+\end{enans}
+
+\begin{qprompt}{Q2 (c) [12 marks]}
+The generator matrix for a linear binary code is
+\[
+G = \begin{pmatrix} 1 & 0 & 1 & 1 & 0 & 0 \\ 1 & 1 & 0 & 0 & 1 & 0 \\ 0 & 1 & 1 & 0 & 0 & 1 \end{pmatrix}.
+\]
+i. Determine the parity check matrix $H$ for the code. [4]\\
+ii. Demonstrate that the codeword corresponding to information sequence $[0\;0\;1]$ is orthogonal to $H$. [8]
+\end{qprompt}
+
+\cnans
+这是一个 $(6,3)$ 系统线性分组码，其中 $n=6, k=3, n-k=3$。观察生成矩阵结构为 $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$，其中左侧校验子阵
+\[
+\mathbf{P} = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{pmatrix}, \qquad
+\mathbf{P}^T = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{pmatrix}.
+\]
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item 由系统码校验矩阵公式 $\mathbf{H} = [\mathbf{I}_{n-k} \mid \mathbf{P}^T] = [\mathbf{I}_3 \mid \mathbf{P}^T]$，得：
+  \[
+    \mathbf{H} = \begin{pmatrix}
+      1 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 1 & 1 & 0 & 1
+    \end{pmatrix}.
+  \]
+  \item 当信息序列为 $\mathbf{m} = [0\;0\;1]$ 时，对应码字为 $\mathbf{U} = \mathbf{m}\mathbf{G} \pmod 2$（即取 $\mathbf{G}$ 的第 3 行）：
+  \[
+    \mathbf{U} = [0\;0\;1] \begin{pmatrix} 1 & 0 & 1 & 1 & 0 & 0 \\ 1 & 1 & 0 & 0 & 1 & 0 \\ 0 & 1 & 1 & 0 & 0 & 1 \end{pmatrix} = [0\;1\;1\;0\;0\;1].
+  \]
+  验证正交性（所有加法为模 2 加法 $\oplus$），计算 $\mathbf{U}\mathbf{H}^T$：
+  \[
+    \mathbf{U}\mathbf{H}^T = [0\;1\;1\;0\;0\;1] \begin{pmatrix}
+      1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1
+    \end{pmatrix}
+    = \begin{bmatrix}
+      0\cdot 1 \oplus 1\cdot 0 \oplus 1\cdot 0 \oplus 0\cdot 1 \oplus 0\cdot 1 \oplus 1\cdot 0 \\
+      0\cdot 0 \oplus 1\cdot 1 \oplus 1\cdot 0 \oplus 0\cdot 0 \oplus 0\cdot 1 \oplus 1\cdot 1 \\
+      0\cdot 0 \oplus 1\cdot 0 \oplus 1\cdot 1 \oplus 0\cdot 1 \oplus 0\cdot 0 \oplus 1\cdot 1
+    \end{bmatrix}^T
+    = [0,\; 1\oplus 1,\; 1\oplus 1] = [0\;0\;0].
+  \]
+  因为 $\mathbf{U}\mathbf{H}^T = \mathbf{0}$，故码字 $\mathbf{U}$ 与 $\mathbf{H}$ 的每一行均正交。
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item The generator matrix is in systematic form $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$, where $\mathbf{P} = \begin{pmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{pmatrix}$. Thus, the parity check matrix is $\mathbf{H} = [\mathbf{I}_3 \mid \mathbf{P}^T]$:
+  \[
+    \mathbf{H} = \begin{pmatrix}
+      1 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 1 & 1 & 0 & 1
+    \end{pmatrix}.
+  \]
+  \item For $\mathbf{m} = [0\;0\;1]$, the codeword is $\mathbf{U} = \mathbf{m}\mathbf{G} = [0\;1\;1\;0\;0\;1]$ (modulo-2). Checking orthogonality via $\mathbf{U}\mathbf{H}^T$ (modulo-2):
+  \begin{align*}
+    s_1 &= (0\cdot 1 + 1\cdot 0 + 1\cdot 0 + 0\cdot 1 + 0\cdot 1 + 1\cdot 0) \bmod 2 = 0,\\
+    s_2 &= (0\cdot 0 + 1\cdot 1 + 1\cdot 0 + 0\cdot 0 + 0\cdot 1 + 1\cdot 1) \bmod 2 = (1 + 1) \bmod 2 = 0,\\
+    s_3 &= (0\cdot 0 + 1\cdot 0 + 1\cdot 1 + 0\cdot 1 + 0\cdot 0 + 1\cdot 1) \bmod 2 = (1 + 1) \bmod 2 = 0.
+  \end{align*}
+  Hence $\mathbf{U}\mathbf{H}^T = [0\;0\;0] = \mathbf{0}$, demonstrating that the codeword $\mathbf{U}$ is orthogonal to $\mathbf{H}$.
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q2 (d) [4 marks]}
+A TDMA/FDD system uses $25\;\mathrm{MHz}$ of bandwidth in the downlink. The bandwidth is broken into radio channels of $200\;\mathrm{kHz}$, with 8 speech channels supported per radio channel. If no guard band is used, determine the maximum number of users supported simultaneously.
+\end{qprompt}
+
+\cnans
+题目已明确给出\textbf{下行链路（downlink）}带宽为 $25\;\mathrm{MHz}$（注意不需要再除以 2），每个射频信道宽 $200\;\mathrm{kHz}$，无保护带：
+\[
+\text{射频信道数 } N_{\mathrm{ch}} = \frac{25\;\mathrm{MHz}}{200\;\mathrm{kHz}} = \frac{25 \times 10^6}{200 \times 10^3} = 125.
+\]
+每个射频信道通过 TDMA 支持 8 个语音信道（8 个时隙/用户），因此同时支持的最大用户数为：
+\[
+N_{\mathrm{users}} = 125 \times 8 = \mathbf{1000\;\text{users}}.
+\]
+
+\begin{enans}
+The number of $200\;\mathrm{kHz}$ radio channels in the $25\;\mathrm{MHz}$ downlink bandwidth (with no guard band) is:
+\[
+N_{\mathrm{ch}} = \frac{25\;\mathrm{MHz}}{200\;\mathrm{kHz}} = \frac{25\times 10^6}{200\times 10^3} = 125\;\text{radio channels}.
+\]
+Since each radio channel supports $8$ speech channels (users) via TDMA, the maximum number of simultaneous users is:
+\[
+N_{\mathrm{users}} = 125 \times 8 = \mathbf{1000\;\text{users}}.
+\]
+\end{enans}
+
+% ---------- 2022 Q3 ----------
+\subsection*{Q3 [25 marks]}
+
+\begin{qprompt}{Q3 (a) [10 marks]}
+Fig. Q3 shows two curves of the BER performance of Bi-polar and Uni-polar modulations.\\
+i. Show which curve is Bi-polar modulation and which curve is Uni-polar modulation. [5]\\
+ii. Assume a uni-polar modulation achieves a BER performance of $0.01$. To achieve the same performance, what is the minimum $E_b/N_0$ for bi-polar modulation? [5]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item 在相同平均比特能量下，双极性（Bi-polar / Polar，反相信号 $\pm A$）的误码率为 $P_{B,\mathrm{bipolar}} = Q\left(\sqrt{2E_b/N_0}\right)$，单极性（Uni-polar，正交信号 $A/0$）的误码率为 $P_{B,\mathrm{unipolar}} = Q\left(\sqrt{E_b/N_0}\right)$。达到相同误码率时，双极性所需 $E_b/N_0$ 比单极性低 $10\log_{10}(2) \approx 3\;\mathrm{dB}$。因此，图中\textbf{左侧（下方）曲线为 Bi-polar 调制}，\textbf{右侧（上方）曲线为 Uni-polar 调制}（图中标注的两曲线水平间距恰好为 $3\;\mathrm{dB}$）。
+  \item 当 $\mathrm{BER} = 0.01 = 10^{-2}$ 时：从图中读取，Uni-polar 曲线在 $10^{-2}$ 对应的横坐标约为 $7.3\;\mathrm{dB}$；Bi-polar 曲线向左平移 $3\;\mathrm{dB}$，对应最低 $E_b/N_0$ 约为 $\mathbf{4.3\;\mathrm{dB}}$（精确理论验证：$Q(\sqrt{2E_b/N_0}) = 0.01 \implies \sqrt{2E_b/N_0} \approx 2.326 \implies E_b/N_0 \approx 2.706 \implies 10\log_{10}(2.706) = \mathbf{4.32\;\mathrm{dB}}$）。
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item The \textbf{left (lower) curve is Bi-polar modulation} and the \textbf{right (upper) curve is Uni-polar modulation}. Bi-polar signaling uses antipodal waveforms ($\pm A$) with $P_B = Q(\sqrt{2E_b/N_0})$, whereas uni-polar uses orthogonal waveforms ($A, 0$) with $P_B = Q(\sqrt{E_b/N_0})$. Thus, bi-polar requires $3\;\mathrm{dB}$ less $E_b/N_0$ than uni-polar for the same BER.
+  \item At $\mathrm{BER} = 0.01 = 10^{-2}$, reading from Fig. Q3 gives $(E_b/N_0)_{\mathrm{unipolar}} \approx 7.3\;\mathrm{dB}$. Since bi-polar provides a $3\;\mathrm{dB}$ power advantage, the minimum $E_b/N_0$ required for bi-polar modulation is:
+  \[
+    \left(\frac{E_b}{N_0}\right)_{\mathrm{bipolar}} \approx 7.3 - 3.0 = \mathbf{4.3\;\mathrm{dB}} \quad (\text{exact: } 4.32\;\mathrm{dB}).
+  \]
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q3 (b) [5 marks]}
+Why do BPSK and QPSK modulations have the same BER performance?\\
+（为什么 BPSK 与 QPSK 具有相同的误比特率（BER）性能？）
+\end{qprompt}
+
+\cnans
+QPSK 信号可正交分解为两路互相独立的 BPSK 信号：同相（I）支路调制 $\cos(2\pi f_c t)$，正交（Q）支路调制 $\sin(2\pi f_c t)$。由于 $\cos$ 与 $\sin$ 严格正交，两路在相干解调时互不干扰；同时每个 QPSK 符号携带 2 比特，符号能量 $E_s = 2E_b$ 均分给 I、Q 两路，每路各自携带的能量仍恰好为 $E_b$，且接收端噪声功率谱密度 $N_0$ 相同。因此（配合格雷映射），每个比特的判决环境与单独 BPSK 完全一致，两者具有相同的误比特率 $P_B = Q\left(\sqrt{2E_b/N_0}\right)$（但注意 QPSK 的误符号率 SER 高于 BPSK）。
+
+\begin{enans}
+QPSK can be decomposed into two orthogonal, independent BPSK streams: an in-phase ($I$) component modulating $\cos(2\pi f_c t)$ and a quadrature ($Q$) component modulating $\sin(2\pi f_c t)$. Because the two carriers are orthogonal, there is no mutual interference during coherent demodulation. Furthermore, each QPSK symbol has energy $E_s = 2E_b$, which is split equally so each orthogonal BPSK branch still has bit energy $E_b$ against the same noise spectral density $N_0$. With Gray coding, every bit experiences the exact same $E_b/N_0$ and detection distance as in BPSK, resulting in the identical BER: $P_B = Q\left(\sqrt{2E_b/N_0}\right)$.
+\end{enans}
+
+\begin{qprompt}{Q3 (c) [5 marks]}
+Draw two figures to show the PSK (BPSK, QPSK, 8-PSK, 16-PSK) and FSK (BFSK, QFSK, 8-FSK, 16-FSK) BER performance versus $E_b/N_0$.
+\end{qprompt}
+
+\cnans
+核心规律（作图核心得分点）：
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{M-PSK（左图）}：BPSK 与 QPSK 两条曲线\textbf{完全重合}在最左侧；随阶数 $M$ 增大（8-PSK、16-PSK），星座点变密，曲线依次\textbf{向右上方移动}（相同 $E_b/N_0$ 下 BER 变差）。
+  \item \textbf{M-FSK（右图）}：正交信号随阶数 $M$ 增大（BFSK $\to$ QFSK $\to$ 8-FSK $\to$ 16-FSK），曲线依次\textbf{向左下方移动}（功率效率提升，相同 $E_b/N_0$ 下 BER 变好，代价是带宽增大）。
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92, font=\footnotesize]
+  % ---- Left plot: M-PSK ----
+  \begin{scope}[shift={(0,0)}]
+    \draw[->] (0,0) -- (6.2,0) node[below] {$E_b/N_0\;(\mathrm{dB})$};
+    \draw[->] (0,0) -- (0,4.8) node[above] {BER ($P_B$, log)};
+    \node[font=\small\bfseries] at (3.0,5.2) {(1) Coherent $M$-PSK};
+    % Ticks
+    \foreach \x/\lbl in {0/0, 1.5/5, 3.0/10, 4.5/15, 5.7/20} {
+      \draw (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.5/$10^{-6}$, 1.5/$10^{-4}$, 2.7/$10^{-2}$, 4.2/$10^{-1}$} {
+      \draw (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % BPSK = QPSK
+    \draw[thick, blue!80!black] (0,4.1) .. controls (1.2,3.5) and (2.2,2.2) .. (3.15,0.4);
+    \node[blue!80!black, align=left, font=\scriptsize] at (1.5,1.2) {BPSK \& QPSK\\(coincide)};
+    \draw[->, blue!80!black, thin] (1.9,1.5) -- (2.4,1.8);
+    % 8-PSK
+    \draw[thick, teal!80!black, dashed] (0,4.25) .. controls (1.8,3.8) and (3.2,2.5) .. (4.2,0.4);
+    \node[teal!80!black, font=\scriptsize] at (4.1,1.6) {8-PSK};
+    % 16-PSK
+    \draw[thick, red!80!black, dash dot] (0,4.38) .. controls (2.5,4.0) and (4.2,2.8) .. (5.4,0.4);
+    \node[red!80!black, font=\scriptsize] at (5.35,2.2) {16-PSK};
+    % Direction arrow
+    \draw[->, thick, gray!70!black] (2.4,3.4) -- (4.4,3.4) node[midway, above, font=\scriptsize] {$M \uparrow$ (worse BER)};
+  \end{scope}
+
+  % ---- Right plot: M-FSK ----
+  \begin{scope}[shift={(7.8,0)}]
+    \draw[->] (0,0) -- (6.2,0) node[below] {$E_b/N_0\;(\mathrm{dB})$};
+    \draw[->] (0,0) -- (0,4.8) node[above] {BER ($P_B$, log)};
+    \node[font=\small\bfseries] at (3.0,5.2) {(2) Coherent $M$-FSK};
+    \foreach \x/\lbl in {0/0, 1.5/4, 3.0/8, 4.5/12, 5.7/16} {
+      \draw (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.5/$10^{-6}$, 1.5/$10^{-4}$, 2.7/$10^{-2}$, 4.2/$10^{-1}$} {
+      \draw (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % BFSK (rightmost)
+    \draw[thick, red!80!black] (0,4.3) .. controls (2.2,3.8) and (3.9,2.4) .. (5.1,0.4);
+    \node[red!80!black, font=\scriptsize] at (5.1,1.8) {BFSK};
+    % QFSK
+    \draw[thick, orange!85!black, dashed] (0,4.15) .. controls (1.7,3.5) and (3.1,2.2) .. (4.05,0.4);
+    \node[orange!85!black, font=\scriptsize] at (4.15,0.95) {QFSK};
+    % 8-FSK
+    \draw[thick, teal!80!black, dash dot] (0,3.95) .. controls (1.3,3.2) and (2.5,2.0) .. (3.35,0.4);
+    \node[teal!80!black, font=\scriptsize] at (2.8,1.2) {8-FSK};
+    % 16-FSK (leftmost)
+    \draw[thick, blue!80!black] (0,3.75) .. controls (1.0,2.9) and (2.0,1.7) .. (2.75,0.4);
+    \node[blue!80!black, font=\scriptsize] at (1.5,0.85) {16-FSK};
+    \draw[->, blue!80!black, thin] (1.9,1.0) -- (2.35,1.2);
+    % Direction arrow
+    \draw[->, thick, gray!70!black] (4.3,3.4) -- (2.1,3.4) node[midway, above, font=\scriptsize] {$M \uparrow$ (better BER)};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+Refer to the two plots above:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{$M$-PSK:} BPSK and QPSK share the exact same leftmost curve. As $M$ increases to 8-PSK and 16-PSK, the curves shift to the \textbf{right} (higher BER for a given $E_b/N_0$) because constellation points become closer on the circle.
+  \item \textbf{$M$-FSK:} Because $M$-FSK uses orthogonal frequency tones, increasing $M$ (from BFSK $\to$ QFSK $\to$ 8-FSK $\to$ 16-FSK) shifts the BER curves to the \textbf{left} (better power efficiency / lower BER for a given $E_b/N_0$, at the expense of larger bandwidth).
+\end{itemize}
+\end{enans}
+
+\begin{qprompt}{Q3 (d) [5 marks]}
+Transmitted bits: \texttt{[1100 1010 1010 1001 0111]}, detected bits: \texttt{[1100 1100 1010 0001 0101]}. Assume BPSK, QPSK, and 16-PSK; calculate BER and SER respectively.
+\end{qprompt}
+
+\cnans
+总比特数为 $20$ 位，逐位对比（下划线标注出错位）：
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item 发送：\texttt{1100 1\underline{01}0 1010 \underline{1}001 01\underline{1}1}
+  \item 检测：\texttt{1100 1\underline{10}0 1010 \underline{0}001 01\underline{0}1}
+\end{itemize}
+共 $4$ 位出错（第 6、7、13、19 位），故三种调制的 \textbf{BER 相同}：$\mathrm{BER} = \frac{4}{20} = \mathbf{0.2}$。\\
+按各调制每符号比特数分组统计出错符号数：
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{BPSK}（1 bit/symbol，共 20 符号）：出错 4 个符号 $\implies \mathrm{SER}_{\mathrm{BPSK}} = \frac{4}{20} = \mathbf{0.2}$。
+  \item \textbf{QPSK}（2 bit/symbol，共 10 符号）：切分为 \texttt{11|00|10|10|10|10|10|01|01|11}，第 3、4、7、10 组出错（共 4 个符号）$\implies \mathrm{SER}_{\mathrm{QPSK}} = \frac{4}{10} = \mathbf{0.4}$。
+  \item \textbf{16-PSK}（4 bit/symbol，共 5 符号）：第 2、4、5 组含错（共 3 个符号）$\implies \mathrm{SER}_{\mathrm{16\text{-}PSK}} = \frac{3}{5} = \mathbf{0.6}$。
+\end{itemize}
+
+\begin{enans}
+Comparing the $20$ transmitted and detected bits, there are $4$ bit errors (positions 6, 7, 13, and 19). Hence, for all three schemes:
+\[
+  \mathrm{BER} = \frac{4}{20} = \mathbf{0.2} \;(20\%).
+\]
+Grouping bits into symbols:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{BPSK} ($1\;\mathrm{bit/symbol}$, $20$ symbols): $4$ symbol errors $\implies \mathrm{SER}_{\mathrm{BPSK}} = 4/20 = \mathbf{0.2}$.
+  \item \textbf{QPSK} ($2\;\mathrm{bits/symbol}$, $10$ symbols): symbols 3, 4, 7, and 10 are in error ($4$ errors) $\implies \mathrm{SER}_{\mathrm{QPSK}} = 4/10 = \mathbf{0.4}$.
+  \item \textbf{16-PSK} ($4\;\mathrm{bits/symbol}$, $5$ symbols): symbols 2, 4, and 5 are in error ($3$ errors) $\implies \mathrm{SER}_{\mathrm{16\text{-}PSK}} = 3/5 = \mathbf{0.6}$.
+\end{itemize}
+\end{enans}
+
+% ---------- 2022 Q4 ----------
+\subsection*{Q4 [25 marks]}
+
+\begin{qprompt}{Q4 (a) [5 marks]}
+Compare the zero padding (ZP) and cyclic prefix (CP) based approaches in OFDM. What is the advantage of CP based OFDM?
+\end{qprompt}
+
+\cnans
+\textbf{对比}：ZP-OFDM 在符号间插入零样点作为保护间隔，CP-OFDM 将当前 OFDM 符号末尾至少 $L_h-1$ 个样点复制到开头。两者都能隔绝前一符号的多径拖尾（消除 ISI），但 ZP 保护间隔不耗发射功率，而 CP 需要额外发射功率。\\
+\textbf{CP-OFDM 的核心优势}：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{同时消除 ISI 与 ICI}：CP 保证接收端 FFT 采样窗内每个多径延迟分量都仍包含整数个子载波周期，保持子载波严格正交，避免 ZP 直接截窗引起的子载波间干扰（ICI）；
+  \item \textbf{化线性卷积为循环卷积，支持单抽头频域均衡}：去除 CP 后，时域等价于循环卷积，经 FFT 后频域退化为逐点乘法 $Z[k] = H_f[k] X[k]$，只需极简的单抽头除法即可均衡，无需 ZP-OFDM 接收端复杂的重叠相加（OLA）或矩阵求逆处理；
+  \item \textbf{功率包络更平滑}：避免了 ZP 在每个符号末尾突然关断/重启发射机引起的射频瞬态冲击。
+\end{enumerate}
+
+\begin{enans}
+\textbf{Comparison:} Both Zero Padding (ZP) and Cyclic Prefix (CP) insert a guard interval longer than the channel delay spread to prevent Inter-Symbol Interference (ISI). ZP fills the guard interval with zeros (saving transmit power), whereas CP copies the tail of the OFDM symbol to its front.
+
+\textbf{Advantages of CP-OFDM:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Eliminates both ISI and ICI:} CP preserves an integer number of subcarrier cycles inside the FFT window for all multipath replicas, maintaining subcarrier orthogonality and preventing Inter-Carrier Interference (ICI).
+  \item \textbf{Simple one-tap frequency-domain equalization:} CP converts the linear convolution with the multipath channel into a circular convolution, yielding $Z[k] = H_f[k] X[k]$ in the frequency domain and avoiding the extra overlap-add or complex equalization required by ZP-OFDM.
+  \item \textbf{Smooth transmit power transitions:} Avoids abrupt transmitter power on/off transitions caused by zero intervals.
+\end{itemize}
+\end{enans}
+
+\begin{qprompt}{Q4 (b) [10 marks]}
+Noise-free CP-OFDM with $N=3$, $H_f[n] = [2, 1, 1]$, $x[n] = [1+j,\; 1-j,\; -1+j]$. Calculate:\\
+i. The time domain channel $h[n]$ [3];\quad ii. The signal after CP adding $y[n]$ [3];\quad iii. The received signal after FFT $z[n]$ [4].
+\end{qprompt}
+
+\cnans
+记 $W_3 = e^{-j2\pi/3} = -\frac{1}{2} - j\frac{\sqrt{3}}{2}$，则 $W_3^{-1} = e^{j2\pi/3} = -\frac{1}{2} + j\frac{\sqrt{3}}{2}$，且 $W_3^{-1} + W_3^{-2} = -1$。采用标准归一化 3 点 IDFT：$u[n] = \frac{1}{3}\sum_{k=0}^{2} U[k] e^{j2\pi kn/3}$。
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{时域信道 $h[n] = \mathrm{IFFT}(H_f)$}：
+  \begin{align*}
+    h[0] &= \frac{1}{3}(2 + 1 + 1) = \frac{4}{3} \approx 1.333,\\
+    h[1] &= \frac{1}{3}\bigl(2 + 1\cdot e^{j2\pi/3} + 1\cdot e^{j4\pi/3}\bigr) = \frac{1}{3}(2 - 1) = \frac{1}{3} \approx 0.333,\\
+    h[2] &= \frac{1}{3}\bigl(2 + 1\cdot e^{j4\pi/3} + 1\cdot e^{j8\pi/3}\bigr) = \frac{1}{3}(2 - 1) = \frac{1}{3} \approx 0.333.
+  \end{align*}
+  故 $h[n] = \left[\frac{4}{3},\;\frac{1}{3},\;\frac{1}{3}\right] \approx \mathbf{[1.333,\; 0.333,\; 0.333]}$。（注：若使用课程中未归一化 IDFT 矩阵，则 $h[n] = [4,\; 1,\; 1]$。）
+
+  \item \textbf{加 CP 后的发送信号 $y[n]$}：先对 $x[n] = [1+j,\; 1-j,\; -1+j]$ 作 3 点 IFFT 得 $\tilde{x}[n]$：
+  \begin{align*}
+    \tilde{x}[0] &= \frac{1}{3}\bigl[(1+j) + (1-j) + (-1+j)\bigr] = \frac{1+j}{3} \approx 0.333 + 0.333j,\\
+    \tilde{x}[1] &= \frac{1}{3}\Bigl[(1+j) + (1-j)\Bigl(-\frac{1}{2}+j\frac{\sqrt{3}}{2}\Bigr) + (-1+j)\Bigl(-\frac{1}{2}-j\frac{\sqrt{3}}{2}\Bigr)\Bigr] = \frac{1+\sqrt{3}}{3}(1+j) \approx 0.911 + 0.911j,\\
+    \tilde{x}[2] &= \frac{1}{3}\Bigl[(1+j) + (1-j)\Bigl(-\frac{1}{2}-j\frac{\sqrt{3}}{2}\Bigr) + (-1+j)\Bigl(-\frac{1}{2}+j\frac{\sqrt{3}}{2}\Bigr)\Bigr] = \frac{1-\sqrt{3}}{3}(1+j) \approx -0.244 - 0.244j.
+  \end{align*}
+  因信道 $h[n]$ 有 3 个非零抽头（$L_h = 3$），消除 ISI 所需最短循环前缀长度为 $L_{\mathrm{CP}} = L_h - 1 = 2$。将 $\tilde{x}[n]$ 末尾 2 个样点复制到开头，得：
+  \[
+    y[n] = \bigl[\tilde{x}[1],\; \tilde{x}[2],\; \tilde{x}[0],\; \tilde{x}[1],\; \tilde{x}[2]\bigr]
+    \approx \mathbf{[0.911+0.911j,\;\; -0.244-0.244j,\;\; 0.333+0.333j,\;\; 0.911+0.911j,\;\; -0.244-0.244j]}.
+  \]
+  （注：若用未归一化 IDFT，将各项乘 3 即可，即 $[2.732+2.732j,\; -0.732-0.732j,\; 1+j,\; 2.732+2.732j,\; -0.732-0.732j]$。）
+
+  \item \textbf{接收端 FFT 输出 $z[n]$}：在无噪声且 CP 长度足够的 CP-OFDM 系统中，频域满足逐点相乘 $z[n] = H_f[n]\cdot x[n]$：
+  \[
+    z[n] = [2(1+j),\;\; 1(1-j),\;\; 1(-1+j)] = \mathbf{[2+2j,\;\; 1-j,\;\; -1+j]}.
+  \]
+\end{enumerate}
+
+\begin{enans}
+Using the standard 3-point IDFT $u[n] = \frac{1}{3}\sum_{k=0}^{2} U[k]e^{j2\pi kn/3}$ (with $e^{j2\pi/3} + e^{j4\pi/3} = -1$):
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=2pt]
+  \item $h[0] = \frac{1}{3}(2+1+1) = \frac{4}{3}$, $h[1] = h[2] = \frac{1}{3}(2-1) = \frac{1}{3}$. Hence:
+  \[
+    h[n] = \left[\frac{4}{3},\; \frac{1}{3},\; \frac{1}{3}\right] \approx \mathbf{[1.333,\; 0.333,\; 0.333]}.
+  \]
+  \item Taking the 3-point IFFT of $x[n] = [1+j,\; 1-j,\; -1+j]$ gives:
+  \[
+    \tilde{x}[n] = \left[\frac{1+j}{3},\; \frac{1+\sqrt{3}}{3}(1+j),\; \frac{1-\sqrt{3}}{3}(1+j)\right]
+    \approx [0.333+0.333j,\; 0.911+0.911j,\; -0.244-0.244j].
+  \]
+  Since $L_h = 3$, the minimum CP length is $L_{\mathrm{CP}} = L_h - 1 = 2$ samples. Prepending the last two samples yields:
+  \[
+    y[n] \approx \mathbf{[0.911+0.911j,\; -0.244-0.244j,\; 0.333+0.333j,\; 0.911+0.911j,\; -0.244-0.244j]}.
+  \]
+  \item With sufficient CP in a noise-free channel, circular convolution transforms into element-wise frequency multiplication:
+  \[
+    z[n] = H_f[n]\cdot x[n] = [2(1+j),\; 1(1-j),\; 1(-1+j)] = \mathbf{[2+2j,\; 1-j,\; -1+j]}.
+  \]
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q4 (c) [10 marks]}
+HyperLAN2 with $N=64$ total carriers ($N_d=48$ data, $N_p=4$ pilots, $N_g=12$ guard), bandwidth $W=20\;\mathrm{MHz}$.\\
+i. Subcarrier spacing $\Delta f$ [3];\quad ii. Symbol duration $T_s$ [3];\quad iii. Data rate with $0.8\;\mu\mathrm{s}$ guard interval, code rate $0.5$, QPSK [4].
+\end{qprompt}
+
+\cnans
+此题与课程例题 L15-E6 完全一致：
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=1pt]
+  \item 子载波间隔：$\Delta f = \frac{W}{N} = \frac{20\;\mathrm{MHz}}{64} = \mathbf{312.5\;\mathrm{kHz}}$。
+  \item 有用 OFDM 符号时长：$T_s = \frac{1}{\Delta f} = \frac{1}{312.5 \times 10^3} = \mathbf{3.2\;\mu\mathrm{s}}$。
+  \item 加入 $0.8\;\mu\mathrm{s}$ 保护间隔后，总符号周期 $T_{\mathrm{total}} = 3.2 + 0.8 = 4.0\;\mu\mathrm{s}$；仅 $N_d = 48$ 个数据子载波传业务数据，QPSK 为 $2\;\mathrm{bit/subcarrier}$，码率 $R_c = 0.5$，故数据率为：
+  \[
+    R_b = \frac{N_d \cdot (\log_2 4) \cdot R_c}{T_{\mathrm{total}}} = \frac{48 \times 2 \times 0.5}{4.0 \times 10^{-6}} = \frac{48}{4.0 \times 10^{-6}} = \mathbf{12\;\mathrm{Mbps}}.
+  \]
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=\roman*., leftmargin=1.5em, itemsep=1pt]
+  \item Subcarrier spacing: $\Delta f = \dfrac{W}{N} = \dfrac{20\;\mathrm{MHz}}{64} = \mathbf{312.5\;\mathrm{kHz}}$.
+  \item Useful symbol duration: $T_s = \dfrac{1}{\Delta f} = \dfrac{1}{312.5\;\mathrm{kHz}} = \mathbf{3.2\;\mu\mathrm{s}}$.
+  \item Total symbol duration including guard interval: $T_{\mathrm{total}} = 3.2 + 0.8 = 4.0\;\mu\mathrm{s}$. With $N_d = 48$ data subcarriers, QPSK ($\log_2 4 = 2\;\mathrm{bits/symbol}$), and code rate $R_c = 0.5$:
+  \[
+    R_b = \frac{N_d \cdot (\log_2 4) \cdot R_c}{T_{\mathrm{total}}} = \frac{48 \times 2 \times 0.5}{4.0 \times 10^{-6}} = \mathbf{12\;\mathrm{Mbps}}.
+  \]
+\end{enumerate}
+\end{enans}
+
+\clearpage
+
+% =====================================================================
+%                             2023 EXAM PAPER
+% =====================================================================
+\section{2023 年真题解答（Dec 17th, 2023）}
+
+\subsection*{Q1 [25 marks]}
+
+\begin{qprompt}{Q1 (a) [6 marks]}
+Calculate the probability of having 2 errors in a $(6, 3)$ parity check code if the probability of channel symbol error is $p = 10^{-3}$.
+\end{qprompt}
+
+\cnans
+在码长 $n = 6$ 的码字中，各比特独立出错概率为 $p = 10^{-3}$，恰好发生 $j = 2$ 个错误服从二项分布：
+\[
+\Pr(2, 6) = \binom{6}{2} p^2 (1 - p)^{6 - 2} = \frac{6!}{2!\,4!} (10^{-3})^2 (1 - 10^{-3})^4 = 15 \times 10^{-6} \times (0.999)^4 \approx \mathbf{1.494 \times 10^{-5}} \;\;(\approx 1.5 \times 10^{-5}).
+\]
+
+\begin{enans}
+For a codeword of length $n = 6$ with independent symbol error probability $p = 10^{-3}$, the probability of exactly $j = 2$ errors follows the binomial distribution:
+\[
+\Pr(2, 6) = \binom{6}{2} p^2 (1 - p)^{6 - 2} = 15 \times (10^{-3})^2 \times (0.999)^4 \approx \mathbf{1.494 \times 10^{-5}}.
+\]
+\end{enans}
+
+\begin{qprompt}{Q1 (b) [8 marks]}
+Consider a $(6,3)$ code with generator matrix
+\[
+\mathbf{G} = \begin{bmatrix} 1 & 1 & 0 & 1 & 0 & 0 \\ 0 & 1 & 1 & 0 & 1 & 0 \\ 1 & 0 & 1 & 0 & 0 & 1 \end{bmatrix}.
+\]
+(i) Determine the codeword for $\mathbf{m} = [1\;1\;0]$. [2]\\
+(ii) Find the parity check matrix $\mathbf{H}$. [4]\\
+(iii) Determine if $\mathbf{r} = [1\;1\;0\;1\;1\;0]$ is a valid codeword. [2]
+\end{qprompt}
+
+\cnans
+矩阵形式为 $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$，其中 $\mathbf{P} = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}$。
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item $\mathbf{m} = [1\;1\;0]$，故 $\mathbf{U} = \mathbf{m}\mathbf{G} = \text{第1行} \oplus \text{第2行} = [1\;1\;0\;1\;0\;0] \oplus [0\;1\;1\;0\;1\;0] = \mathbf{[1\;0\;1\;1\;1\;0]}$。
+  \item 由 $\mathbf{H} = [\mathbf{I}_3 \mid \mathbf{P}^T]$ 得：
+  \[
+    \mathbf{H} = \begin{bmatrix} 1 & 0 & 0 & 1 & 0 & 1 \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & 0 & 1 & 0 & 1 & 1 \end{bmatrix}.
+  \]
+  \item 计算接收向量 $\mathbf{r} = [1\;1\;0\;1\;1\;0]$ 的伴随式（模 2）：
+  \[
+    \mathbf{S} = \mathbf{r}\mathbf{H}^T = [1\;1\;0\;1\;1\;0] \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}
+    = [1\oplus 1,\;\; 1\oplus 1\oplus 1,\;\; 1] = \mathbf{[0\;1\;1]} \neq [0\;0\;0].
+  \]
+  因伴随式非零，故 $\mathbf{r}$ \textbf{不是合法码字}。
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item $\mathbf{U} = \mathbf{m}\mathbf{G} = [1\;1\;0]\mathbf{G} = [1\;1\;0\;1\;0\;0] \oplus [0\;1\;1\;0\;1\;0] = \mathbf{[1\;0\;1\;1\;1\;0]}$.
+  \item Since $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$, the parity check matrix is $\mathbf{H} = [\mathbf{I}_3 \mid \mathbf{P}^T]$:
+  \[
+    \mathbf{H} = \begin{bmatrix} 1 & 0 & 0 & 1 & 0 & 1 \\ 0 & 1 & 0 & 1 & 1 & 0 \\ 0 & 0 & 1 & 0 & 1 & 1 \end{bmatrix}.
+  \]
+  \item Computing the syndrome (modulo-2): $\mathbf{S} = \mathbf{r}\mathbf{H}^T = [0\;1\;1] \neq [0\;0\;0]$. Therefore, $\mathbf{r} = [1\;1\;0\;1\;1\;0]$ is \textbf{not a valid codeword}.
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q1 (c) [5 marks]}
+Explain the operation of a regenerative repeater.\\
+（解释再生中继器的工作原理。）
+\end{qprompt}
+
+\cnans
+再生中继器部署在长距离数字链路的中间节点，分三步消除衰减与噪声累积：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{放大与均衡（Amplification \& Equalization）}：补偿上一传输段带来的幅度衰减与信道波形畸变；
+  \item \textbf{定时提取与抽样判决（Timing Recovery \& Detection）}：从信号中恢复时钟并在最佳抽样时刻将受扰波形与门限比较，判决出原始二进制比特（`0` 或 `1`）；
+  \item \textbf{脉冲再生（Pulse Regeneration）}：依据判决出的比特重新生成干净、满幅、无噪声的新脉冲波形发往下一段。注意：再生中继器能彻底清除未引发误判的噪声，但无法纠正已经发生的判决错误。
+\end{enumerate}
+
+\begin{enans}
+A \textbf{regenerative repeater} prevents noise and distortion from accumulating along a long-distance digital link through three stages: (1) \textbf{Equalization and amplification} to compensate for attenuation and channel distortion; (2) \textbf{Timing recovery and decision/detection}, which samples the noisy signal at optimal instants and compares it against a threshold to decide each transmitted binary symbol; and (3) \textbf{Regeneration}, which generates clean, noise-free, full-amplitude pulses corresponding to the detected bits for retransmission. While it removes sub-threshold noise completely, any bit error made at a repeater will be propagated to subsequent hops.
+\end{enans}
+
+\begin{qprompt}{Q1 (d) [6 marks]}
+Show mathematically why a low pass filter is needed in a Quadrature Amplitude Modulation (QAM) receiver.\\
+（用数学推导说明 QAM 接收机中为什么需要低通滤波器。）
+\end{qprompt}
+
+\cnans
+设 QAM 已调信号为 $s(t) = I(t)\cos(\omega_c t) - Q(t)\sin(\omega_c t)$，其中 $I(t)$ 与 $Q(t)$ 分别是同相与正交基带信号（带宽远小于载频 $\omega_c$）。\\
+在相干解调接收端，将 $s(t)$ 分别与本地同相载波 $2\cos(\omega_c t)$ 和正交载波 $-2\sin(\omega_c t)$ 相乘，利用三角恒等式 $\cos^2\theta = \frac{1+\cos 2\theta}{2}$、$\sin^2\theta = \frac{1-\cos 2\theta}{2}$、$2\sin\theta\cos\theta = \sin 2\theta$：
+\begin{align*}
+  v_I(t) &= s(t)\cdot 2\cos(\omega_c t) = 2 I(t)\cos^2(\omega_c t) - 2 Q(t)\sin(\omega_c t)\cos(\omega_c t)\\
+         &= I(t) + \underbrace{I(t)\cos(2\omega_c t) - Q(t)\sin(2\omega_c t)}_{\text{二倍频高频分量 } (2\omega_c)},\\[4pt]
+  v_Q(t) &= s(t)\cdot \bigl[-2\sin(\omega_c t)\bigr] = -2 I(t)\cos(\omega_c t)\sin(\omega_c t) + 2 Q(t)\sin^2(\omega_c t)\\
+         &= Q(t) - \underbrace{\bigl[I(t)\sin(2\omega_c t) + Q(t)\cos(2\omega_c t)\bigr]}_{\text{二倍频高频分量 } (2\omega_c)}.
+\end{align*}
+可见乘法混频后除所需的基带信号 $I(t)$、$Q(t)$ 外，还产生了位于 $2\omega_c$ 附近的高频镜像分量（且包含另一路的串扰项）。因此必须在两支路后端各接一个\textbf{低通滤波器（LPF）}，彻底滤除 $2\omega_c$ 项，无失真地提取出 $I(t)$ 和 $Q(t)$。
+
+\begin{enans}
+Let the received QAM signal be $s(t) = I(t)\cos(\omega_c t) - Q(t)\sin(\omega_c t)$, where $I(t)$ and $Q(t)$ are baseband signals. At the coherent QAM receiver, $s(t)$ is multiplied by $2\cos(\omega_c t)$ on the $I$-branch and $-2\sin(\omega_c t)$ on the $Q$-branch:
+\begin{align*}
+  v_I(t) &= s(t)\cdot 2\cos(\omega_c t) = I(t)\bigl[1 + \cos(2\omega_c t)\bigr] - Q(t)\sin(2\omega_c t)\\
+         &= I(t) + I(t)\cos(2\omega_c t) - Q(t)\sin(2\omega_c t),\\
+  v_Q(t) &= s(t)\cdot (-2\sin(\omega_c t)) = -I(t)\sin(2\omega_c t) + Q(t)\bigl[1 - \cos(2\omega_c t)\bigr]\\
+         &= Q(t) - I(t)\sin(2\omega_c t) - Q(t)\cos(2\omega_c t).
+\end{align*}
+Both outputs contain unwanted high-frequency double-carrier ($2\omega_c$) terms in addition to the desired baseband components $I(t)$ and $Q(t)$. A \textbf{low-pass filter (LPF)} is therefore required in each branch to remove the $2\omega_c$ components and cleanly recover $I(t)$ and $Q(t)$.
+\end{enans}
+
+% ---------- 2023 Q2 ----------
+\subsection*{Q2 [25 marks]}
+
+\begin{qprompt}{Q2 (a) [5 marks]}
+A communication system operates with a maximum $E_b/N_0$ of $10\;\mathrm{dB}$ (uncoded) and a BER of $10^{-4}$. Explain what could be done to reduce the BER if no reverse channel is available.
+\end{qprompt}
+
+\cnans
+题目给的两个硬约束：(1)  $E_b/N_0$ 已达上限（不能靠单纯增大发射功率）；(2)  \textbf{没有反向信道}（不能使用需要 ACK/NACK 反馈重传的 ARQ）。\\
+因此最核心的解决方案是引入\textbf{前向纠错编码（FEC，如线性分组码、卷积码、LDPC/Turbo 码）}：在发送端添加受控冗余比特，接收端在无需反向信道重传的情况下直接检测并纠正比特错误；在 $E_b/N_0 = 10\;\mathrm{dB}$ 的高信噪比区域，FEC 能够带来显著的\textbf{编码增益（Coding Gain）}，以适度扩展带宽为代价将 BER 从 $10^{-4}$ 大幅压低。此外也可结合交织器抗突发错误、采用抗噪性更强的调制方式（如由高阶 PSK 回退到 BPSK/QPSK 或增大 $M$-FSK 阶数）以及采用分集接收。
+
+\begin{enans}
+Because no reverse channel is available, Automatic Repeat Request (ARQ) cannot be used, and since $E_b/N_0$ is already at its maximum ($10\;\mathrm{dB}$), transmit power cannot simply be increased. The primary solution is to introduce \textbf{Forward Error Correction (FEC)} channel coding (e.g., linear block codes, convolutional codes, or LDPC codes). By adding controlled redundancy at the transmitter, the receiver can detect and correct errors autonomously without retransmission; at $E_b/N_0 = 10\;\mathrm{dB}$, FEC provides substantial \textbf{coding gain} that markedly lowers the BER (at the trade-off of increased bandwidth or slightly reduced net data rate). Additional measures include interleaving (against burst errors), switching to a more power-efficient modulation scheme (e.g., lower-order PSK or higher-order orthogonal $M$-FSK), and receiver diversity.
+\end{enans}
+
+\begin{qprompt}{Q2 (b) [6 marks]}
+With the aid of a diagram, explain: (i) FDMA-TDD [3];\quad (ii) TDMA-FDD [3].
+\end{qprompt}
+
+\cnans
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{(i) FDMA-TDD}：频率轴划分为若干窄带子信道，\textbf{每个用户独占一个子频段（FDMA）}；在各自频段内，上行（UL）与下行（DL）在\textbf{时间轴上交替分时传输（TDD）}，中间留保护时间。无需成对频谱和双工器。
+  \item \textbf{(ii) TDMA-FDD}：频率轴分为成对的\textbf{独立上行频段和下行频段（FDD）}，中间留保护带；在各自频段内，时间轴划分为周期性时隙，\textbf{多个用户轮流占用时隙（TDMA）}共享载频带宽。
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\scriptsize]
+  % ---- FDMA-TDD ----
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries] at (2.8,3.6) {(i) FDMA-TDD};
+    \draw[->] (0,0) -- (5.8,0) node[below] {Time $t$};
+    \draw[->] (0,0) -- (0,3.2) node[above] {Freq $f$};
+    % 3 users in frequency
+    \foreach \y/\u in {0.2/User 1, 1.15/User 2, 2.1/User 3} {
+      \draw[fill=blue!20] (0.2,\y) rectangle (1.3,\y+0.75) node[midway] {DL};
+      \draw[fill=orange!25] (1.45,\y) rectangle (2.55,\y+0.75) node[midway] {UL};
+      \draw[fill=blue!20] (2.7,\y) rectangle (3.8,\y+0.75) node[midway] {DL};
+      \draw[fill=orange!25] (3.95,\y) rectangle (5.05,\y+0.75) node[midway] {UL};
+      \node[left] at (0,\y+0.375) {\u};
+    }
+    \node[below, font=\tiny, gray!80!black] at (1.375,0) {GT};
+  \end{scope}
+
+  % ---- TDMA-FDD ----
+  \begin{scope}[shift={(7.6,0)}]
+    \node[font=\small\bfseries] at (2.8,3.6) {(ii) TDMA-FDD};
+    \draw[->] (0,0) -- (5.8,0) node[below] {Time $t$};
+    \draw[->] (0,0) -- (0,3.2) node[above] {Freq $f$};
+    % UL band
+    \draw[fill=orange!25] (0.2,0.2) rectangle (1.4,1.15) node[midway] {U1 (UL)};
+    \draw[fill=orange!15] (1.4,0.2) rectangle (2.6,1.15) node[midway] {U2 (UL)};
+    \draw[fill=orange!35] (2.6,0.2) rectangle (3.8,1.15) node[midway] {U3 (UL)};
+    \draw[fill=orange!25] (3.8,0.2) rectangle (5.0,1.15) node[midway] {U1 (UL)};
+    \node[left] at (0,0.675) {$f_{\mathrm{UL}}$};
+    % Guard band
+    \draw[dashed, gray] (0.1,1.45) -- (5.1,1.45) node[right, font=\tiny] {Guard band};
+    % DL band
+    \draw[fill=blue!20] (0.2,1.75) rectangle (1.4,2.7) node[midway] {U1 (DL)};
+    \draw[fill=blue!12] (1.4,1.75) rectangle (2.6,2.7) node[midway] {U2 (DL)};
+    \draw[fill=blue!30] (2.6,1.75) rectangle (3.8,2.7) node[midway] {U3 (DL)};
+    \draw[fill=blue!20] (3.8,1.75) rectangle (5.0,2.7) node[midway] {U1 (DL)};
+    \node[left] at (0,2.225) {$f_{\mathrm{DL}}$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{FDMA-TDD:} The available spectrum is divided into narrow frequency channels, each exclusively assigned to one user (FDMA). Within each user's assigned frequency channel, uplink and downlink transmissions alternate in separate time slots separated by guard times (TDD). No paired spectrum or duplexer is needed.
+  \item \textbf{TDMA-FDD:} Two separate paired frequency bands (separated by a guard band) are allocated for uplink and downlink transmissions simultaneously (FDD). Within each band, time is divided into frames and time slots shared cyclically among multiple users (TDMA).
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q2 (c) [6 marks]}
+A wireless link operates at $2.4\;\mathrm{GHz}$ over a distance of $4\;\mathrm{km}$. Given $P_t = 23\;\mathrm{dBm}$, $G_t = 9\;\mathrm{dBi}$, $G_r = 3\;\mathrm{dBi}$, and receiver sensitivity $-89\;\mathrm{dBm}$, determine the feasibility of the link margin.
+\end{qprompt}
+
+\cnans
+第一步，计算自由空间路径损耗（FSPL）：
+\[
+L_p = 92.4 + 20\log_{10}(D_{\mathrm{km}}) + 20\log_{10}(f_{\mathrm{GHz}})
+    = 92.4 + 20\log_{10}(4) + 20\log_{10}(2.4)
+    = 92.4 + 12.04 + 7.60 = \mathbf{112.04\;\mathrm{dB}}
+\]
+（注：若用精确式 $20\log_{10}(4\pi d f/c)$ 计算得 $112.09\;\mathrm{dB}$。）\\
+第二步，由对数域链路预算方程求接收功率：
+\[
+P_r = P_t + G_t + G_r - L_p = 23 + 9 + 3 - 112.05 = \mathbf{-77.05\;\mathrm{dBm}} \quad (\text{精确式：}-77.09\;\mathrm{dBm}).
+\]
+第三步，计算链路余量（Link Margin）：
+\[
+\mathrm{Margin} = P_r - S_{\mathrm{rx}} = -77.05 - (-89) = \mathbf{+11.95\;\mathrm{dB}} \quad (\text{精确式：}+11.91\;\mathrm{dB}).
+\]
+结论：接收功率比灵敏度高出约 $\mathbf{11.9\;\mathrm{dB}} > 0$，链路余量充足，能够抵御一定程度的衰落与额外损耗，因此该无线链路是\textbf{完全可行（Feasible）}的。
+
+\begin{enans}
+First, compute the Free Space Path Loss (FSPL) at $f = 2.4\;\mathrm{GHz}$ and $D = 4\;\mathrm{km}$:
+\[
+L_p = 92.4 + 20\log_{10}(4) + 20\log_{10}(2.4) \approx 92.4 + 12.04 + 7.60 = 112.05\;\mathrm{dB} \quad (\text{exact: } 112.09\;\mathrm{dB}).
+\]
+The received power is:
+\[
+P_r = P_t + G_t + G_r - L_p = 23 + 9 + 3 - 112.05 = -77.05\;\mathrm{dBm}.
+\]
+The link margin is:
+\[
+\mathrm{Link\;Margin} = P_r - \text{Sensitivity} = -77.05 - (-89) = \mathbf{+11.95\;\mathrm{dB}} \quad (\text{exact: } +11.91\;\mathrm{dB}).
+\]
+Since the received power exceeds the receiver sensitivity by nearly $12\;\mathrm{dB}$ (a positive and healthy margin against fading/losses), the wireless link is \textbf{feasible}.
+\end{enans}
+
+\begin{qprompt}{Q2 (d) [8 marks]}
+Encode $\mathbf{d} = [1\;0\;1\;0\;0\;1\;1\;1\;0]$ in unipolar NRZ line coding. Explain its main limitations and how it can be improved.
+\end{qprompt}
+
+\cnans
+单极性不归零（Unipolar NRZ）规则：比特 `1` 映射为高电平 $+A$（持续整周期 $T_b$），比特 `0` 映射为零电平 $0$。\\
+\textbf{主要局限性}：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{存在显著非零直流分量（Non-zero DC component）}：平均电压不为零，无法通过交流耦合信道/变压器，引起基线漂移与失真；
+  \item \textbf{缺乏定时自同步能力}：遇到长串连续 `1` 或连续 `0` 时无电平跳变，接收机时钟易失步；
+  \item \textbf{抗噪/功率效率较差}：相比双极性码，达到相同 BER 需多消耗 $3\;\mathrm{dB}$ 功率，且无内在检错能力。
+\end{enumerate}
+\textbf{改进方案}：采用\textbf{双极性/极性编码（Polar NRZ 或 Bipolar/AMI）}消除直流并提升抗噪性能；或采用\textbf{曼彻斯特编码（Manchester / 差分曼彻斯特）}实现每比特强制中点跳变以彻底解决同步与直流问题（亦可结合扰码器打散长连 `0`/`1`）。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=0.95cm, y=0.9cm, font=\footnotesize]
+  \draw[->] (0,0) -- (9.6,0) node[right] {$t$};
+  \draw[->] (0,-0.2) -- (0,1.6) node[above] {Amplitude};
+  \node[left] at (0,1) {$+A$};
+  \node[left] at (0,0) {$0$};
+  \foreach \i/\b in {0/1, 1/0, 2/1, 3/0, 4/0, 5/1, 6/1, 7/1, 8/0} {
+    \draw[dashed, gray!50] (\i+1,0) -- (\i+1,1.3);
+    \node[above] at (\i+0.5,1.25) {\textbf{\b}};
+  }
+  \draw[very thick, blue!80!black]
+    (0,1) -- (1,1) -- (1,0) -- (2,0) -- (2,1) -- (3,1) -- (3,0) -- (5,0) -- (5,1) -- (8,1) -- (8,0) -- (9,0);
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+In \textbf{Unipolar NRZ}, bit `1' is represented by $+A$ and bit `0' by $0$ for the full bit duration $T_b$ (see waveform above for $\mathbf{d} = [1\;0\;1\;0\;0\;1\;1\;1\;0]$).
+
+\textbf{Main limitations:} (1) \textbf{Significant DC component}, which causes baseline wander and cannot pass through AC-coupled media/transformers; (2) \textbf{Poor clock synchronization} during long runs of consecutive `1's or `0's due to lack of transitions; (3) \textbf{Lower power efficiency} ($3\;\mathrm{dB}$ worse BER performance than polar/bipolar signaling) and no built-in error detection.
+
+\textbf{Improvements:} Use \textbf{Polar NRZ} or \textbf{Bipolar (AMI)} coding to eliminate the DC component (AMI also offers simple error detection); use \textbf{Manchester / Differential Manchester} coding to guarantee mid-bit transitions for robust self-synchronization and zero DC; or apply \textbf{scrambling} to break long runs of identical bits.
+\end{enans}
+
+% ---------- 2023 Q3 ----------
+\subsection*{Q3 [25 marks]}
+
+\begin{qprompt}{Q3 (a) [5 marks]}
+What are two sources of error in the received signal for single carrier communication systems? Explain the meaning of the two sources of error.
+\end{qprompt}
+
+\cnans
+对应第 11 讲 11-1 节，单载波数字通信系统接收信号的两大误差来源为：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{热噪声（Thermal Noise / AWGN）}：由接收机电子器件热运动产生的加性随机扰动，在工作频带内功率谱密度平坦、幅值服从高斯分布，会直接叠加在有用信号上导致抽样判决出错；
+  \item \textbf{码间干扰（Inter-Symbol Interference, ISI）}：由于发射滤波器、带限/多径信道和接收滤波器的综合滤波效应，脉冲在时域展宽并产生拖尾，导致相邻符号的波形相互重叠并干扰当前符号的抽样判决。
+\end{enumerate}
+
+\begin{enans}
+The two primary sources of error in single-carrier digital communication systems are:
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{Thermal Noise (AWGN):} Additive random noise generated by thermal agitation of electrons in receiver circuits. It has a flat power spectral density across the bandwidth and Gaussian amplitude distribution, directly corrupting the sampled signal.
+  \item \textbf{Inter-Symbol Interference (ISI):} Pulse spreading caused by the filtering effects of the transmitter, band-limited/multipath channel, and receiver, which causes energy from adjacent symbols to overlap and distort the current symbol at the sampling instant.
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q3 (b) [10 marks]}
+Describe the impulse response of a matched filter for detecting the discrete signal shown in Figure Q3 ($x[n] = [0, 10, 0, 15, 5]$ at $t = 0, 1, 2, 3, 4\;\mathrm{s}$).
+\end{qprompt}
+
+\cnans
+从图 Q3 读取离散输入信号（在 $n = 0,1,2,3,4$ 处）为 $x[n] = [0,\; 10,\; 0,\; 15,\; 5]$，持续时间 $T = 4\;\mathrm{s}$。\\
+根据匹配滤波器定义，其实值离散冲激响应为输入信号的时间反转并右移 $T=4$ 个采样点（取比例常数 $k = 1$）：
+\[
+h[n] = k\,x[4 - n] = \mathbf{[5,\; 15,\; 0,\; 10,\; 0]}, \qquad n = 0, 1, 2, 3, 4.
+\]
+即：$h[0]=5,\; h[1]=15,\; h[2]=0,\; h[3]=10,\; h[4]=0$（其余时刻为 0）。当 $x[n]$ 通过该匹配滤波器时，卷积输出 $y[n] = x[n]*h[n]$ 在采样时刻 $n = 4$ 达到最大峰值 $y[4] = 10^2 + 15^2 + 5^2 = 350$（等于信号能量），使输出信噪比最大化。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=1.0cm, y=0.14cm, font=\footnotesize]
+  \draw[->] (-0.3,0) -- (5.2,0) node[right] {$n$ / Time (s)};
+  \draw[->] (0,0) -- (0,18) node[above] {$h[n]$};
+  \foreach \y in {5, 10, 15} {
+    \draw[dashed, gray!40] (0,\y) -- (4.5,\y);
+    \node[left] at (0,\y) {\y};
+  }
+  \foreach \n/\v in {0/5, 1/15, 2/0, 3/10, 4/0} {
+    \draw[very thick, blue!80!black] (\n,0) -- (\n,\v);
+    \fill[blue!80!black] (\n,\v) circle (2.2pt);
+    \node[below] at (\n,0) {\n};
+  }
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+From Figure Q3, the discrete input signal over $n \in \{0, 1, 2, 3, 4\}$ is $x[n] = [0,\; 10,\; 0,\; 15,\; 5]$ with duration $T = 4\;\mathrm{s}$. For a real discrete signal, the matched filter impulse response is the time-reversed and delayed (by $T = 4$) version of $x[n]$ (taking gain $k = 1$):
+\[
+h[n] = x[4 - n] = \mathbf{[5,\; 15,\; 0,\; 10,\; 0]} \quad \text{for } n = 0, 1, 2, 3, 4,
+\]
+and $h[n] = 0$ elsewhere (i.e., impulses of amplitude $5$ at $t=0$, $15$ at $t=1$, $0$ at $t=2$, $10$ at $t=3$, and $0$ at $t=4$; see plot above). This causal time-reversed response maximizes the output SNR at the sampling instant $t = 4\;\mathrm{s}$, where the filter output peaks at the signal energy $10^2 + 15^2 + 5^2 = 350$.
+\end{enans}
+
+\begin{qprompt}{Q3 (c) [10 marks]}
+Calculate $\dfrac{E_b}{N_0}$ in an 8-PSK modulation scheme if the symbol SNR $= 10\;\mathrm{dB}$, the bandwidth is $1\;\mathrm{Hz}$, and the baud rate is $1\;\mathrm{symbol/s}$.
+\end{qprompt}
+
+\cnans
+8-PSK 每符号携带比特数 $k = \log_2 8 = 3\;\mathrm{bit/symbol}$，比特率 $R_b = k R_s = 3 \times 1 = 3\;\mathrm{bit/s}$。\\
+已知带宽 $W = 1\;\mathrm{Hz}$，符号速率 $R_s = 1\;\mathrm{symbol/s}$，符号信噪比 $\mathrm{SNR}_s = 10\;\mathrm{dB}$（线性值 $10$），利用换算公式：
+\[
+\frac{E_b}{N_0} = \frac{S}{N}\cdot \frac{W}{R_b} = \frac{E_s/N_0}{\log_2 M} = \frac{10}{3} \approx \mathbf{3.333}.
+\]
+换算为分贝：
+\[
+\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}} = 10 - 10\log_{10}(3) \approx 10 - 4.771 = \mathbf{5.23\;\mathrm{dB}}.
+\]
+
+\begin{enans}
+For 8-PSK, each symbol carries $k = \log_2 8 = 3\;\mathrm{bits}$, so the bit rate is $R_b = 3 \times 1 = 3\;\mathrm{bit/s}$. Given symbol $\mathrm{SNR} = 10\;\mathrm{dB}$ (linear value $10$), $W = 1\;\mathrm{Hz}$, and $R_s = 1\;\mathrm{symbol/s}$:
+\[
+\frac{E_b}{N_0} = \mathrm{SNR}\cdot\frac{W}{R_b} = \frac{10}{3} \approx \mathbf{3.333},
+\]
+or in decibels:
+\[
+\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}} = 10 - 10\log_{10}(3) \approx \mathbf{5.23\;\mathrm{dB}}.
+\]
+\end{enans}
+
+% ---------- 2023 Q4 ----------
+\subsection*{Q4 [25 marks]}
+
+\begin{qprompt}{Q4 (a)--(e) [25 marks]}
+ISI-free CP-OFDM system with $x[n] = [1,\; -1,\; -1]$, received signal $z[n] = [1.5,\; -0.75+0.433i,\; -0.75-0.433i]$, bandwidth $B = 50\;\mathrm{kHz}$.\\
+(a) Explain the role of CP in an OFDM system. [5]\\
+(b) Calculate the multi-path channel $h[n]$. [5]\\
+(c) Calculate the minimum length of CP in seconds for interference-free transmission. [5]\\
+(d) Write down the transmitted signal $y[n]$ with minimum CP length. [5]\\
+(e) TDD with guard interval $t = 2\times 10^{-4}\;\mathrm{s}$ between UL and DL, 10 DL + 10 UL CP-OFDM symbols; calculate overall overhead. [5]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=3pt]
+  \item \textbf{CP 的作用}：(1)  充当保护间隔，吸收前一 OFDM 符号的多径拖尾，消除\textbf{码间干扰（ISI）}；(2)  维持接收端 FFT 窗内每个多径分量均含整数个子载波周期，保持子载波正交，消除\textbf{子载波间干扰（ICI）}；(3)  将时域线性卷积转化为循环卷积，使频域只需极简的\textbf{单抽头均衡}（$Z[k] = H_f[k]X[k]$）。
+  \item \textbf{求多径信道 $h[n]$}：频域信道响应为
+  \[
+    H_f[k] = \frac{z[k]}{x[k]} = \left[\frac{1.5}{1},\;\; \frac{-0.75+0.433j}{-1},\;\; \frac{-0.75-0.433j}{-1}\right]
+    = [1.5,\;\; 0.75 - 0.433j,\;\; 0.75 + 0.433j].
+  \]
+  注意 $0.433 \approx \frac{\sqrt{3}}{4}$，故 $H_f[1] = 1 + 0.5 e^{-j2\pi/3}$，$H_f[2] = 1 + 0.5 e^{j2\pi/3}$。作 3 点 IFFT：
+  \begin{align*}
+    h[0] &= \frac{1}{3}\bigl(1.5 + (0.75-0.433j) + (0.75+0.433j)\bigr) = \frac{3}{3} = 1,\\
+    h[1] &= \frac{1}{3}\bigl(1.5 + (0.75-0.433j)(-0.5+0.866j) + (0.75+0.433j)(-0.5-0.866j)\bigr) = \frac{1.5}{3} = 0.5,\\
+    h[2] &= \frac{1}{3}\bigl(1.5 + (0.75-0.433j)(-0.5-0.866j) + (0.75+0.433j)(-0.5+0.866j)\bigr) = 0.
+  \end{align*}
+  故时域多径信道为 $\mathbf{h[n] = [1,\; 0.5]}$（补零至 3 点为 $[1,\; 0.5,\; 0]$）。
+
+  \item \textbf{最短 CP 时长（秒）}：信道非零抽头数 $L_h = 2$，所需最少 CP 样点数为 $L_{\mathrm{CP,min}} = L_h - 1 = 1$ 个样点。系统带宽 $B = 50\;\mathrm{kHz}$，离散采样间隔 $T_s = \frac{1}{B} = \frac{1}{50\times 10^3} = 20\;\mu\mathrm{s}$。因此最短 CP 时长为：
+  \[
+    T_{\mathrm{CP,min}} = 1 \times T_s = \mathbf{20\;\mu\mathrm{s}} = \mathbf{2 \times 10^{-5}\;\mathrm{s}}.
+  \]
+
+  \item \textbf{最短 CP 下的发送信号 $y[n]$}：对 $x[n] = [1, -1, -1]$ 作 3 点 IFFT 得 $\tilde{x}[n]$：
+  \begin{align*}
+    \tilde{x}[0] &= \frac{1}{3}(1 - 1 - 1) = -\frac{1}{3},\\
+    \tilde{x}[1] &= \frac{1}{3}\bigl(1 - e^{j2\pi/3} - e^{j4\pi/3}\bigr) = \frac{1}{3}(1 - (-1)) = \frac{2}{3},\\
+    \tilde{x}[2] &= \frac{1}{3}\bigl(1 - e^{j4\pi/3} - e^{j8\pi/3}\bigr) = \frac{2}{3}.
+  \end{align*}
+  将末尾 1 个样点 $\tilde{x}[2] = \frac{2}{3}$ 复制到开头，得：
+  \[
+    y[n] = \left[\frac{2}{3},\; -\frac{1}{3},\; \frac{2}{3},\; \frac{2}{3}\right] \approx \mathbf{[0.667,\; -0.333,\; 0.667,\; 0.667]}
+  \]
+  （若采用未归一化 IDFT，则为 $[2,\; -1,\; 2,\; 2]$）。
+
+  \item \textbf{TDD 系统总开销}：单个 OFDM 符号有用时长 $T = N T_s = 3 \times 20\;\mu\mathrm{s} = 60\;\mu\mathrm{s}$，CP 时长 $T_{\mathrm{CP}} = 20\;\mu\mathrm{s}$，单符号总长 $T_{\mathrm{sym}} = 80\;\mu\mathrm{s}$。\\
+  共 $10 + 10 = 20$ 个符号：有效数据总时长 $= 20 \times 60 = 1200\;\mu\mathrm{s}$，CP 总开销 $= 20 \times 20 = 400\;\mu\mathrm{s}$，TDD 保护间隔 $T_{\mathrm{GI}} = 2 \times 10^{-4}\;\mathrm{s} = 200\;\mu\mathrm{s}$。\\
+  按题面“between uplink and downlink”计 1 个保护间隔：
+  \[
+    \mathrm{Overhead} = \frac{T_{\mathrm{CP,tot}} + T_{\mathrm{GI}}}{20 T_{\mathrm{sym}} + T_{\mathrm{GI}}} = \frac{400 + 200}{1600 + 200} = \frac{600}{1800} = \mathbf{33.33\%}.
+  \]
+  （注：若按周期 TDD 帧内含 DL$\to$UL 与 UL$\to$DL 共 2 个保护间隔 $400\;\mu\mathrm{s}$ 计算，则 $\mathrm{Overhead} = \frac{400+400}{1600+400} = \mathbf{40.0\%}$。）
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Role of CP:} (1) Acts as a guard interval to absorb multipath delay spread from the preceding symbol, eliminating ISI; (2) preserves integer subcarrier cycles inside the FFT window to maintain orthogonality and prevent ICI; (3) converts linear convolution into circular convolution, enabling simple one-tap frequency-domain equalization.
+  \item $H_f[k] = z[k]/x[k] = [1.5,\; 0.75-0.433j,\; 0.75+0.433j]$. Taking the 3-point IFFT yields $h[n] = [1,\; 0.5,\; 0]$, i.e., $\mathbf{h[n] = [1,\; 0.5]}$.
+  \item Since $L_h = 2$, the minimum CP length is $L_{\mathrm{CP}} = L_h - 1 = 1$ sample. With $B = 50\;\mathrm{kHz}$, the sample duration is $T_s = 1/B = 20\;\mu\mathrm{s}$, so $T_{\mathrm{CP,min}} = \mathbf{2 \times 10^{-5}\;\mathrm{s}}\;(20\;\mu\mathrm{s})$.
+  \item Taking the 3-point IFFT of $x[n]=[1,-1,-1]$ gives $\tilde{x}[n] = [-\frac{1}{3},\; \frac{2}{3},\; \frac{2}{3}]$. Prepending the last sample yields:
+  \[
+    y[n] = \left[\frac{2}{3},\; -\frac{1}{3},\; \frac{2}{3},\; \frac{2}{3}\right] \approx \mathbf{[0.667,\; -0.333,\; 0.667,\; 0.667]}.
+  \]
+  \item Each symbol has useful duration $3\times 20 = 60\;\mu\mathrm{s}$ and CP duration $20\;\mu\mathrm{s}$ (total $80\;\mu\mathrm{s}$). Across $20$ symbols ($10$ DL + $10$ UL), total CP overhead is $20 \times 20 = 400\;\mu\mathrm{s}$ and TDD guard interval is $200\;\mu\mathrm{s}$. Counting one guard interval between DL and UL:
+  \[
+    \mathrm{Overhead} = \frac{400 + 200}{20\times 80 + 200} = \frac{600}{1800} = \mathbf{33.33\%}
+  \]
+  (or $\frac{400+400}{2000} = 40\%$ if two guard intervals are included per full TDD cycle).
+\end{enumerate}
+\end{enans}
+
+\clearpage
+% =====================================================================
+%                             2024 EXAM PAPER
+% =====================================================================
+\section{2024 年真题解答（Date TBD / 2024 Paper）}
+
+\subsection*{Q1 [25 marks]}
+
+\begin{qprompt}{Q1 (a) [5 marks]}
+Explain the key features of Manchester coding and describe a scenario where it would not be ideal to use.
+\end{qprompt}
+
+\cnans
+\textbf{曼彻斯特编码的核心特征}：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{强自同步能力（Self-clocking）}：每一个比特周期的中点（$T_b/2$）都强制发生一次电平跳变（如高$\to$低表 `1`，低$\to$高表 `0`），即使出现长串连续 `0` 或 `1` 也能稳定提取时钟；
+  \item \textbf{无直流分量（Zero DC component）}：每比特内正负电平各占一半，平均电压恒为零，彻底消除基线漂移，可直接通过变压器与交流耦合介质；
+  \item \textbf{具备简单检错能力}：若某比特中点未出现合法跳变，接收端可立即发现传输错误。
+\end{enumerate}
+\textbf{不适用的场景}：\textbf{带宽严格受限的通信信道}（例如窄带无线信道、低带宽长距离电话线/射频链路）。因为每个比特内最多可发生两次电平变化，曼彻斯特码的调制速率（波特率）和占用第一零点带宽（$2R_b$）均为 NRZ 码（$R_b$）的两倍，频谱效率减半。
+
+\begin{enans}
+\textbf{Key features of Manchester coding:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Built-in clock synchronization (self-clocking):} A guaranteed mid-bit transition occurs in every bit interval (e.g., high-to-low for `1', low-to-high for `0'), preventing clock drift even during long runs of `0's or `1's.
+  \item \textbf{Zero DC component:} Equal positive and negative durations per bit yield zero average voltage, eliminating baseline wander and supporting AC-coupled/transformer-coupled links.
+  \item \textbf{Basic error detection:} Absence of a mid-bit transition immediately signals a transmission error.
+\end{itemize}
+\textbf{Scenario where it is not ideal:} \textbf{Bandwidth-limited channels} (such as narrowband wireless links or high-speed long-haul links with tight spectral constraints). Because Manchester coding requires up to two transitions per bit, it doubles the required bandwidth ($2R_b$) compared to NRZ coding ($R_b$), resulting in poor spectral efficiency.
+\end{enans}
+
+\begin{qprompt}{Q1 (b) [14 marks]}
+A digital communication system uses PSK modulation with $3$ bits per symbol:\\
+(i) Calculate the number of symbols and the phase separation between symbols. [4]\\
+(ii) Draw the constellation diagram of this PSK modulation scheme. [4]\\
+(iii) Discuss the trade-offs involved in increasing the number of bits per symbol in PSK modulation (impact on bandwidth, error rate, and receiver complexity). [6]
+\end{qprompt}
+
+\cnans
+每符号 $k = 3$ 比特即 \textbf{8-PSK}：
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item 符号总数 $M = 2^3 = \mathbf{8}$；相邻符号相位间隔 $\Delta\theta = \frac{360^\circ}{8} = \mathbf{45^\circ}$（或 $\frac{2\pi}{8} = \frac{\pi}{4}\;\mathrm{rad}$）。
+  \item \textbf{8-PSK 星座图}：8 个星座点等间隔分布在半径为 $\sqrt{E_s}$ 的圆周上，相角依次为 $0^\circ, 45^\circ, 90^\circ, \dots, 315^\circ$，并采用格雷码（Gray coding）使相邻点仅差 1 比特，见下图。
+  \item \textbf{增大每符号比特数 $k$ 的三方面权衡}：
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \textbf{带宽（Bandwidth）}：在给定比特率 $R_b$ 下，符号速率 $R_s = R_b / k$ 降低，占用带宽缩小，\textbf{频谱效率提升}（或相同带宽下可传输更高比特率）；
+    \item \textbf{误码率（Error rate）}：星座点挤在同一圆周上，相位间隔 $360^\circ/2^k$ 与欧氏距离 $2\sqrt{E_s}\sin(\pi/2^k)$ 急剧缩小，抗噪声与相位抖动能力变差，相同 $E_b/N_0$ 下\textbf{误码率显著上升}；
+    \item \textbf{接收机复杂度（Receiver complexity）}：更窄的判决扇区要求极高精度的载波相位同步、更精细的解调判决逻辑、更高分辨率的 ADC 以及更强的信道均衡/编码配合，\textbf{硬件复杂度与功耗大幅提高}。
+  \end{itemize}
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.55, font=\footnotesize]
+  \draw[->] (-1.5,0) -- (1.55,0) node[right] {$I\;(\phi_1)$};
+  \draw[->] (0,-1.5) -- (0,1.55) node[above] {$Q\;(\phi_2)$};
+  \draw[dashed, gray!70] (0,0) circle (1.0);
+  \foreach \ang/\bits in {0/000, 45/001, 90/011, 135/010, 180/110, 225/111, 270/101, 315/100} {
+    \fill[blue!80!black] (\ang:1.0) circle (1.8pt);
+    \node[font=\scriptsize] at (\ang:1.28) {\texttt{\bits}};
+  }
+  \draw[thin, gray] (0,0) -- (45:1.0);
+  \draw[->, red!75!black] (0:0.42) arc (0:45:0.42);
+  \node[red!75!black, font=\scriptsize] at (22.5:0.65) {$45^\circ$};
+  \node[font=\scriptsize, blue!70!black] at (65:0.55) {$\sqrt{E_s}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item For $k = 3\;\mathrm{bits/symbol}$ (8-PSK), the number of symbols is $M = 2^3 = \mathbf{8}$, and the phase separation is $\Delta\theta = \dfrac{360^\circ}{8} = \mathbf{45^\circ}\;(\pi/4\;\mathrm{rad})$.
+  \item Refer to the Gray-coded 8-PSK constellation diagram above ($8$ equally spaced points at radius $\sqrt{E_s}$ separated by $45^\circ$).
+  \item \textbf{Trade-offs of increasing $k$ in $M$-PSK:}
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \textbf{Bandwidth:} Improves spectral efficiency—for a fixed bit rate $R_b$, the symbol rate $R_s = R_b/k$ and required transmission bandwidth decrease (or higher data rate fits in the same bandwidth).
+    \item \textbf{Error rate:} Degrades power efficiency—packing more points onto the same circle shrinks phase separation and Euclidean distance $d_{\min} = 2\sqrt{E_s}\sin(\pi/M)$, raising BER for a given $E_b/N_0$.
+    \item \textbf{Receiver complexity:} Increases significantly—tighter decision regions demand highly accurate carrier-phase synchronization, sharper quantization/ADC resolution, and more complex demodulation/error-control processing.
+  \end{itemize}
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q1 (c) [6 marks]}
+A $5\;\mathrm{GHz}$ wireless link has $P_t = 20\;\mathrm{dBm}$, $G_t = 8\;\mathrm{dBi}$, $G_r = 5\;\mathrm{dBi}$, and receiver sensitivity $-85\;\mathrm{dBm}$. Determine if the received power at $10\;\mathrm{km}$ meets the link margin requirement and, if not, propose strategies to improve the margin (free space propagation).
+\end{qprompt}
+
+\cnans
+计算 $5\;\mathrm{GHz}$、$10\;\mathrm{km}$ 自由空间路径损耗：
+\[
+L_p = 92.4 + 20\log_{10}(10) + 20\log_{10}(5) = 92.4 + 20.0 + 13.98 = \mathbf{126.38\;\mathrm{dB}} \quad (\text{精确式：}126.42\;\mathrm{dB}).
+\]
+接收功率与链路余量：
+\[
+P_r = P_t + G_t + G_r - L_p = 20 + 8 + 5 - 126.38 = \mathbf{-93.38\;\mathrm{dBm}} \quad (\text{精确式：}-93.42\;\mathrm{dBm}),
+\]
+\[
+\mathrm{Margin} = P_r - S_{\mathrm{rx}} = -93.38 - (-85) = \mathbf{-8.38\;\mathrm{dB}} < 0 \quad (\text{精确式：}-8.42\;\mathrm{dB}).
+\]
+\textbf{结论}：接收功率比灵敏度低约 $8.4\;\mathrm{dB}$，链路余量为负，\textbf{不满足通信要求}。\\
+\textbf{改进策略}（至少需要弥补 $>8.4\;\mathrm{dB}$）：(1)  提高发射功率 $P_t$；(2)  更换更高增益的定向天线（增大 $G_t, G_r$）；(3)  降低工作载频（减小 FSPL）；(4)  缩短传输距离或在中间架设中继站；(5)  改善接收机灵敏度（使用低噪声放大器、减小带宽或引入强 FEC 编码增益）。
+
+\begin{enans}
+At $f = 5\;\mathrm{GHz}$ and $D = 10\;\mathrm{km}$, the Free Space Path Loss is:
+\[
+L_p = 92.4 + 20\log_{10}(10) + 20\log_{10}(5) \approx 126.38\;\mathrm{dB} \quad (\text{exact: } 126.42\;\mathrm{dB}).
+\]
+The received power and link margin are:
+\[
+P_r = 20 + 8 + 5 - 126.38 = \mathbf{-93.38\;\mathrm{dBm}}, \qquad
+\mathrm{Margin} = -93.38 - (-85) = \mathbf{-8.38\;\mathrm{dB}} < 0.
+\]
+Thus, the link \textbf{does not meet} the link margin requirement (short by $\approx 8.4\;\mathrm{dB}$). \textbf{Strategies to improve the margin:} (1) increase transmit power $P_t$; (2) use higher-gain directional antennas to raise $G_t$ and/or $G_r$; (3) operate at a lower carrier frequency to reduce FSPL; (4) shorten the hop distance or deploy a repeater/relay; (5) improve receiver sensitivity (lower noise figure, narrower bandwidth, or apply strong FEC coding).
+\end{enans}
+
+% ---------- 2024 Q2 ----------
+\subsection*{Q2 [25 marks]}
+
+\begin{qprompt}{Q2 (a) [7 marks]}
+A TDMA/FDD system has a total available bandwidth of $30\;\mathrm{MHz}$ shared equally between forward and reverse directions. Each radio channel is $200\;\mathrm{kHz}$ and supports $8$ users simultaneously. Assuming no guard bands, calculate the maximum number of simultaneous users in the downlink.
+\end{qprompt}
+
+\cnans
+注意本题给的是\textbf{总带宽（total available bandwidth）$30\;\mathrm{MHz}$}，且上下行等分（FDD），因此下行可用带宽为 $B_{\mathrm{DL}} = 30 / 2 = 15\;\mathrm{MHz}$：
+\[
+N_{\mathrm{ch}} = \frac{15\;\mathrm{MHz}}{200\;\mathrm{kHz}} = \frac{15\times 10^6}{200\times 10^3} = 75\;\text{个射频信道},
+\qquad
+N_{\mathrm{users}} = 75 \times 8 = \mathbf{600\;\text{users}}.
+\]
+
+\begin{enans}
+Since the $30\;\mathrm{MHz}$ total bandwidth is split equally between forward (downlink) and reverse (uplink) links in FDD, the downlink bandwidth is $B_{\mathrm{DL}} = 30/2 = 15\;\mathrm{MHz}$. With $200\;\mathrm{kHz}$ per radio channel and no guard bands:
+\[
+N_{\mathrm{ch}} = \frac{15\;\mathrm{MHz}}{200\;\mathrm{kHz}} = 75\;\text{channels}, \qquad
+N_{\mathrm{users}} = 75 \times 8 = \mathbf{600\;\text{simultaneous users}}.
+\]
+\end{enans}
+
+\begin{qprompt}{Q2 (b) [12 marks]}
+A linear block code has $d_{\min} = 3$.\\
+(i) Given $U = (m_1+m_2,\; m_1+m_3,\; m_2+m_3,\; m_1+m_2+m_3,\; m_1,\; m_2,\; m_3)$, construct $\mathbf{G}$ and $\mathbf{H}$. [8]\\
+(ii) Determine the error-correcting and error-detecting capabilities of this code. [4]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item 码长 $n=7$，信息长 $k=3$，校验位 $n-k=4$。分别令 $\mathbf{m} = [1\;0\;0],\;[0\;1\;0],\;[0\;0\;1]$ 代入 $U$ 的表达式，得生成矩阵 $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$（$3\times 7$）和校验矩阵 $\mathbf{H} = [\mathbf{I}_4 \mid \mathbf{P}^T]$（$4\times 7$）：
+  \[
+    \mathbf{G} = \begin{bmatrix}
+      1 & 1 & 0 & 1 & 1 & 0 & 0 \\
+      1 & 0 & 1 & 1 & 0 & 1 & 0 \\
+      0 & 1 & 1 & 1 & 0 & 0 & 1
+    \end{bmatrix}, \qquad
+    \mathbf{H} = \begin{bmatrix}
+      1 & 0 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 0 & 1 \\
+      0 & 0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 0 & 1 & 1 & 1 & 1
+    \end{bmatrix}.
+  \]
+  （可立即验证 $\mathbf{G}\mathbf{H}^T = \mathbf{0} \pmod 2$。）
+  \item 已知最小汉明距离 $d_{\min} = 3$：
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \textbf{纠错能力（Error-correcting capability）}：$t = \left\lfloor \dfrac{d_{\min} - 1}{2} \right\rfloor = \left\lfloor \dfrac{3 - 1}{2} \right\rfloor = \mathbf{1\;\text{bit}}$；
+    \item \textbf{检错能力（Error-detecting capability）}：$e_d = d_{\min} - 1 = 3 - 1 = \mathbf{2\;\text{bits}}$。
+  \end{itemize}
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item This is a $(7,3)$ systematic linear block code ($\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$). Evaluating $U$ for unit message vectors $[1\;0\;0]$, $[0\;1\;0]$, and $[0\;0\;1]$ gives $\mathbf{G}$, and $\mathbf{H} = [\mathbf{I}_4 \mid \mathbf{P}^T]$:
+  \[
+    \mathbf{G} = \begin{bmatrix}
+      1 & 1 & 0 & 1 & 1 & 0 & 0 \\
+      1 & 0 & 1 & 1 & 0 & 1 & 0 \\
+      0 & 1 & 1 & 1 & 0 & 0 & 1
+    \end{bmatrix}, \qquad
+    \mathbf{H} = \begin{bmatrix}
+      1 & 0 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 0 & 1 \\
+      0 & 0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 0 & 1 & 1 & 1 & 1
+    \end{bmatrix}.
+  \]
+  \item With $d_{\min} = 3$:
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item \textbf{Error-correcting capability:} $t = \left\lfloor \dfrac{d_{\min} - 1}{2} \right\rfloor = \left\lfloor \dfrac{3-1}{2} \right\rfloor = \mathbf{1\;\text{bit error}}$.
+    \item \textbf{Error-detecting capability:} $e_d = d_{\min} - 1 = 3 - 1 = \mathbf{2\;\text{bit errors}}$.
+  \end{itemize}
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q2 (c) [6 marks]}
+A geostationary satellite communication system provides internet to remote areas under moderate noise (occasional bit errors) with sufficient bandwidth. Discuss whether FEC or ARQ is more suitable and justify (consider latency and error rate).
+\end{qprompt}
+
+\cnans
+\textbf{结论：前向纠错（FEC）明显更适合该地球静止轨道（GEO）卫星系统。}\\
+\textbf{核心理由}：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{时延因素（Latency）}：GEO 卫星距地表约 $35{,}786\;\mathrm{km}$，单程传播时延就高达约 $120\text{--}250\;\mathrm{ms}$，完整往返时延（RTT）高达约 $500\;\mathrm{ms}$。若采用 ARQ，每次丢包重传都会带来至少一个额外 RTT 的延迟，严重破坏交互式互联网体验并大幅拉低吞吐量；而 FEC 在接收端直接纠错，无需重传，时延恒定且低。
+  \item \textbf{带宽与误码率权衡（Bandwidth \& Error Rate）}：题目明确指出系统具有\textbf{充裕带宽}且为\textbf{中等噪声（偶发误码）}。FEC 的主要代价是冗余比特占用额外带宽，这恰好可以被充裕带宽轻松吸收，同时能直接高效纠正偶发错误，保证持续稳定的低 BER（必要时上层协议如 TCP 仍可作极少量残余丢包兜底）。
+\end{enumerate}
+
+\begin{enans}
+\textbf{Forward Error Correction (FEC)} is much more suitable for this geostationary (GEO) satellite system:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Latency:} A GEO satellite orbits at $\approx 35{,}786\;\mathrm{km}$, causing a very long round-trip propagation delay ($\approx 500\;\mathrm{ms}$). Using ARQ requires waiting for ACK/NACK feedback and retransmitting corrupted packets, which introduces unacceptable latency and severe throughput degradation. FEC corrects errors locally at the receiver with constant, minimal delay.
+  \item \textbf{Error rate and bandwidth:} Under moderate noise with occasional bit errors, FEC can reliably correct errors without retransmission to maintain a low BER. Although FEC adds redundancy that consumes extra bandwidth, the problem states that sufficient bandwidth is available, making this overhead completely acceptable.
+\end{itemize}
+\end{enans}
+
+% ---------- 2024 Q3 ----------
+\subsection*{Q3 [25 marks]}
+
+\begin{qprompt}{Q3 (a) [5 marks]}
+List the advantages and disadvantages of Zero Forcing (ZF) and Minimum Mean Square Error (MMSE) equalisers.
+\end{qprompt}
+
+\cnans
+要点清晰列举对比（同 2022 Q2(a) 的精炼列表版）：
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{ZF 优点}：设计原理与计算简单，只需信道冲激响应（无需知道噪声方差），在无噪/高 SNR 时能彻底消除抽头覆盖范围内的 ISI。
+  \item \textbf{ZF 缺点}：在信道深衰落（频谱零点）处增益极大，造成严重\textbf{噪声放大}，低 SNR 性能极差。
+  \item \textbf{MMSE 优点}：联合最小化 ISI 与噪声总误差，有效抑制深衰落处的噪声放大，在低至中等 SNR 下输出信噪比和 BER 显著优于 ZF。
+  \item \textbf{MMSE 缺点}：计算复杂度较高，必须估计噪声功率/SNR，且在高 SNR 下会保留极微量的残余 ISI。
+\end{itemize}
+
+\begin{enans}
+\textbf{Zero Forcing (ZF) Equaliser:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textit{Advantages:} Simple design and low computational complexity; requires only channel response (no noise variance estimation); completely eliminates ISI (within tap span) in noise-free/high-SNR conditions.
+  \item \textit{Disadvantages:} Suffers from severe \textbf{noise enhancement} at channel spectral nulls (deep fades), yielding poor performance at low SNR.
+\end{itemize}
+\textbf{MMSE Equaliser:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textit{Advantages:} Jointly minimizes ISI and noise power; prevents excessive noise amplification at deep fades; achieves significantly higher output SNR and lower BER than ZF at low-to-moderate input SNR.
+  \item \textit{Disadvantages:} Higher computational complexity; requires knowledge/estimation of noise power (SNR); leaves a small amount of residual ISI.
+\end{itemize}
+\end{enans}
+
+\begin{qprompt}{Q3 (b) [5 marks]}
+Draw a figure to show the output SNR performance of ZF and MMSE equalisers, considering both low input SNR and high input SNR regions.
+\end{qprompt}
+
+\cnans
+作图关键特征：\textbf{低输入 SNR 区}，MMSE 输出 SNR 明显高于 ZF（因为 ZF 放大噪声）；\textbf{高输入 SNR 区}，噪声项可忽略，MMSE 均衡器系数趋近于 ZF，两条曲线逐渐重合并呈线性上升趋势。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95, font=\footnotesize]
+  \draw[->] (0,0) -- (7.4,0) node[right] {Input SNR (dB)};
+  \draw[->] (0,0) -- (0,4.6) node[above] {Output SNR (dB)};
+  % Region divider
+  \draw[dashed, gray!70] (3.4,0) -- (3.4,4.3);
+  \node[gray!80!black, font=\scriptsize] at (1.7,4.2) {Low Input SNR Region};
+  \node[gray!80!black, font=\scriptsize] at (5.4,4.2) {High Input SNR Region};
+  % MMSE curve (higher at low SNR, converges at high SNR)
+  \draw[very thick, blue!80!black] (0.3,1.2) .. controls (1.6,1.9) and (3.2,2.5) .. (6.8,4.15);
+  \node[blue!80!black, font=\scriptsize\bfseries] at (1.55,2.35) {MMSE Equaliser};
+  % ZF curve (lower at low SNR due to noise enhancement, converges to MMSE at high SNR)
+  \draw[very thick, red!80!black, dashed] (0.3,0.25) .. controls (1.9,1.0) and (3.6,2.3) .. (6.8,4.05);
+  \node[red!80!black, font=\scriptsize\bfseries] at (2.15,0.75) {ZF Equaliser};
+  % Annotation
+  \draw[<->, teal!80!black, thick] (1.4,0.83) -- (1.4,1.72) node[midway, right, font=\scriptsize, align=left] {Noise enhancement\\penalty of ZF};
+  \node[gray!75!black, font=\scriptsize, align=center] at (5.7,2.85) {MMSE $\to$ ZF\\(curves converge)};
+  \draw[->, gray!75!black] (5.7,3.15) -- (5.9,3.62);
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+Refer to the plot above: in the \textbf{low input SNR region}, the MMSE equaliser achieves significantly higher output SNR than ZF because ZF suffers heavily from noise enhancement. In the \textbf{high input SNR region}, noise becomes negligible compared to ISI, so MMSE converges to ZF and both curves asymptotically merge.
+\end{enans}
+
+\begin{qprompt}{Q3 (c) [10 marks]}
+Design a 3-tap ZF equalizer for input $x(n) = \{0,\; 0.1,\; 0.15,\; -0.87,\; 0.12,\; -0.2,\; 0\}$ in which $x(0) = -0.87$.
+\end{qprompt}
+
+\cnans
+先标出各采样点下标：$x(-3)=0,\; x(-2)=0.1,\; x(-1)=0.15,\; x(0)=-0.87,\; x(1)=0.12,\; x(2)=-0.2,\; x(3)=0$。\\
+设 3 抽头迫零均衡器系数为 $\mathbf{c} = [c_{-1},\; c_0,\; c_1]^T$，由迫零条件 $f_k = \sum_{m=-1}^{1} c_m x(k-m) = \delta[k]$（$k=-1,0,1$）列出线性方程组 $\mathbf{X}\mathbf{c} = \mathbf{y}$：
+\[
+\begin{bmatrix}
+  x(0) & x(-1) & x(-2) \\
+  x(1) & x(0)  & x(-1) \\
+  x(2) & x(1)  & x(0)
+\end{bmatrix}
+\begin{bmatrix} c_{-1} \\ c_0 \\ c_1 \end{bmatrix}
+=
+\begin{bmatrix}
+  -0.87 & 0.15 & 0.10 \\
+  0.12 & -0.87 & 0.15 \\
+  -0.20 & 0.12 & -0.87
+\end{bmatrix}
+\begin{bmatrix} c_{-1} \\ c_0 \\ c_1 \end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.
+\]
+\textbf{精确求解过程}（利用余子式/高斯消元）：\\
+由第 1 式和第 3 式将 $c_{-1}$ 与 $c_1$ 用 $c_0$ 表示：
+\[
+\begin{cases}
+  -0.87\,c_{-1} + 0.10\,c_1 = -0.15\,c_0,\\
+  -0.20\,c_{-1} - 0.87\,c_1 = -0.12\,c_0.
+\end{cases}
+\]
+该 $2\times 2$ 系数行列式为 $\Delta_2 = (-0.87)(-0.87) - (0.10)(-0.20) = 0.7569 + 0.0200 = 0.7769$，解得：
+\begin{align*}
+  c_{-1} &= \frac{(-0.15)(-0.87) - (0.10)(-0.12)}{0.7769}\,c_0 = \frac{0.1425}{0.7769}\,c_0 \approx 0.183421\,c_0,\\
+  c_1 &= \frac{(-0.87)(-0.12) - (-0.15)(-0.20)}{0.7769}\,c_0 = \frac{0.0744}{0.7769}\,c_0 \approx 0.095765\,c_0.
+\end{align*}
+代回第 2 式 $0.12\,c_{-1} - 0.87\,c_0 + 0.15\,c_1 = 1$：
+\[
+\bigl(0.12 \times 0.183421 - 0.87 + 0.15 \times 0.095765\bigr)\,c_0 = -0.833625\,c_0 = 1
+\implies c_0 = \mathbf{-1.1996}.
+\]
+回代得全部 3 个抽头系数：
+\[
+c_{-1} = \mathbf{-0.2200}, \qquad c_0 = \mathbf{-1.1996}, \qquad c_1 = \mathbf{-0.1149}.
+\]
+（验算：代入原方程组 $\mathbf{X}\mathbf{c} = [0.000,\; 1.000,\; 0.000]^T$，完全准确！）
+
+\begin{enans}
+Indexing the input samples relative to $x(0) = -0.87$: $x(-2)=0.1$, $x(-1)=0.15$, $x(0)=-0.87$, $x(1)=0.12$, $x(2)=-0.2$. The 3-tap ZF condition $\sum_{m=-1}^{1} c_m x(k-m) = \delta[k]$ for $k=-1,0,1$ yields:
+\[
+\begin{bmatrix}
+  -0.87 & 0.15 & 0.10 \\
+  0.12 & -0.87 & 0.15 \\
+  -0.20 & 0.12 & -0.87
+\end{bmatrix}
+\begin{bmatrix} c_{-1} \\ c_0 \\ c_1 \end{bmatrix}
+=
+\begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}.
+\]
+Solving the 1st and 3rd equations in terms of $c_0$ gives $c_{-1} = 0.183421\,c_0$ and $c_1 = 0.095765\,c_0$. Substituting into the 2nd equation:
+\[
+(0.12\times 0.183421 - 0.87 + 0.15\times 0.095765)\,c_0 = 1 \implies -0.833625\,c_0 = 1 \implies c_0 \approx -1.1996.
+\]
+Hence, the 3-tap ZF equalizer coefficients are:
+\[
+\mathbf{c} = [c_{-1},\; c_0,\; c_1]^T = \mathbf{[-0.2200,\;\; -1.1996,\;\; -0.1149]^T}.
+\]
+\end{enans}
+
+\begin{qprompt}{Q3 (d) [5 marks]}
+Describe the impulse response of a matched filter for detecting the discrete signal shown in Figure Q3 ($x[n] = [0, 10, 0, 15, 5]$ at $t=0,1,2,3,4$).
+\end{qprompt}
+
+\cnans
+此题与 2023 Q3(b) 图形和数值完全相同：原信号 $x[n] = [0,\; 10,\; 0,\; 15,\; 5]$（$n=0,1,2,3,4$），匹配滤波器冲激响应为时间反转并右移 $4$ 个采样点（取 $k=1$）：
+\[
+h[n] = x[4 - n] = \mathbf{[5,\; 15,\; 0,\; 10,\; 0]}, \qquad n = 0, 1, 2, 3, 4.
+\]
+（具体波形图见 2023 Q3(b)。）
+
+\begin{enans}
+From Figure Q3, the input discrete signal is $x[n] = [0,\; 10,\; 0,\; 15,\; 5]$ for $n=0,1,2,3,4$. The matched filter impulse response is the time-reversed and delayed version $h[n] = k\,x[4-n]$ (taking $k=1$):
+\[
+h[n] = \mathbf{[5,\; 15,\; 0,\; 10,\; 0]} \quad \text{for } n=0,1,2,3,4,
+\]
+and zero elsewhere. It consists of discrete impulses of amplitude $5$ at $t=0$, $15$ at $t=1$, $0$ at $t=2$, $10$ at $t=3$, and $0$ at $t=4$, maximizing output SNR at $t=4$.
+\end{enans}
+
+% ---------- 2024 Q4 ----------
+\subsection*{Q4 [25 marks]}
+
+\begin{qprompt}{Q4 (a)--(e) [25 marks]}
+Noise-free OFDM system (Figure Q4, no frequency guard band):\\
+(a) Compared to ZP-OFDM, what is the advantage of CP-OFDM? [5]\\
+(b) Given $r[n] = [1+j,\; 1-j,\; -1]$ and $h[n] = [1,\; 0.2]$, assume CP is sufficient to eliminate ISI. Calculate $x[n]$. [5]\\
+(c) Overall bandwidth is $300\;\mathrm{kHz}$; to transmit $x[n]$ in one OFDM symbol, calculate the CP-OFDM symbol duration in seconds. [5]\\
+(d) Assume $x[n]$ is modulated by 16-QAM with coding rate $0.8$; calculate the overall data rate considering CP. [4]\\
+(e) TDD system with 1 UL CP-OFDM symbol and 2 consecutive DL CP-OFDM symbols, guard interval $5\;\mu\mathrm{s}$ between UL and DL. Calculate system overhead in percentage and discuss the implication of increasing the guard interval. [6]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=3pt]
+  \item \textbf{CP-OFDM 相对 ZP-OFDM 的优势}：(1)  CP 保持 FFT 窗内整数周期正交性，同时消除 ISI 和 ICI；(2)  将线性卷积直接转化为循环卷积，实现极简的单抽头频域均衡，无需 ZP-OFDM 接收端额外的重叠相加（OLA）或复杂矩阵均衡；(3)  避免 ZP 零填充导致的发射机功率骤降/开关瞬态。
+  \item \textbf{求发送频域符号 $x[n]$}：$r[n] = [1+j,\; 1-j,\; -1]$ 为去除 CP 后的时域接收信号（$N=3$），先对其作 3 点 FFT 求 $z[k]$（使用 $e^{-j2\pi/3} = -0.5 - 0.8660j$，$e^{-j4\pi/3} = -0.5 + 0.8660j$）：
+  \begin{align*}
+    z[0] &= (1+j) + (1-j) + (-1) = 1,\\
+    z[1] &= (1+j) + (1-j)(-0.5 - 0.8660j) + (-1)(-0.5 + 0.8660j) \approx 0.1340 - 0.2321j,\\
+    z[2] &= (1+j) + (1-j)(-0.5 + 0.8660j) + (-1)(-0.5 - 0.8660j) \approx 1.8660 + 3.2321j.
+  \end{align*}
+  将 $h[n]=[1,\; 0.2]$ 补零至 $N=3$ 得 $[1,\; 0.2,\; 0]$ 并作 3 点 FFT：
+  \begin{align*}
+    H_f[0] &= 1 + 0.2 = 1.2,\\
+    H_f[1] &= 1 + 0.2(-0.5 - 0.8660j) = 0.9 - 0.1732j,\\
+    H_f[2] &= 1 + 0.2(-0.5 + 0.8660j) = 0.9 + 0.1732j.
+  \end{align*}
+  由无噪 CP-OFDM 频域关系 $z[k] = H_f[k]\,x[k]$，单抽头频域均衡得：
+  \begin{align*}
+    x[0] &= \frac{1}{1.2} \approx \mathbf{0.8333},\\
+    x[1] &= \frac{0.1340 - 0.2321j}{0.9 - 0.1732j} \approx \mathbf{0.1914 - 0.2210j},\\
+    x[2] &= \frac{1.8660 + 3.2321j}{0.9 + 0.1732j} \approx \mathbf{2.6658 + 3.0781j}.
+  \end{align*}
+  \item \textbf{CP-OFDM 符号总时长}：总带宽 $B = 300\;\mathrm{kHz}$，子载波数 $N = 3$，则：
+  \[
+    \Delta f = \frac{B}{N} = 100\;\mathrm{kHz}, \qquad
+    T_{\mathrm{useful}} = \frac{1}{\Delta f} = 10\;\mu\mathrm{s}, \qquad
+    T_s = \frac{1}{B} = \frac{1}{300\times 10^3} \approx 3.333\;\mu\mathrm{s}.
+  \]
+  信道长度 $L_h = 2 \implies$ 最短 CP 为 $L_{\mathrm{CP}} = L_h - 1 = 1$ 个采样点，即 $T_{\mathrm{CP}} = 3.333\;\mu\mathrm{s}$。故单个 CP-OFDM 符号总时长为：
+  \[
+    T_{\mathrm{total}} = T_{\mathrm{useful}} + T_{\mathrm{CP}} = \frac{3 + 1}{300\times 10^3} = \frac{4}{3}\times 10^{-5}\;\mathrm{s} \approx \mathbf{1.333 \times 10^{-5}\;\mathrm{s}} \;\;(13.33\;\mu\mathrm{s}).
+  \]
+  \item \textbf{含 CP 的总数据率}：16-QAM 每子载波携带 $\log_2 16 = 4\;\mathrm{bit}$，码率 $R_c = 0.8$，$N=3$ 个子载波：
+  \[
+    R_b = \frac{N \cdot (\log_2 16) \cdot R_c}{T_{\mathrm{total}}} = \frac{3 \times 4 \times 0.8}{4 / (300\times 10^3)} = \frac{9.6 \times 300\times 10^3}{4} = \mathbf{720\;\mathrm{kbps}}\;\;(720{,}000\;\mathrm{bit/s}).
+  \]
+  \item \textbf{TDD 系统开销与保护间隔增大影响}：每周期含 1 个上行 + 2 个下行共 $3$ 个 CP-OFDM 符号：
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item 有效数据时长 $= 3 \times 10\;\mu\mathrm{s} = 30\;\mu\mathrm{s}$；CP 总开销 $= 3 \times \frac{10}{3}\;\mu\mathrm{s} = 10\;\mu\mathrm{s}$；保护间隔 $T_{\mathrm{GI}} = 5\;\mu\mathrm{s}$。
+    \item 计 1 个保护间隔（UL 与 DL 之间）：$\mathrm{Overhead} = \dfrac{10 + 5}{30 + 10 + 5} = \dfrac{15}{45} = \mathbf{33.33\%}$。（若计双向切换共 2 个保护间隔 $10\;\mu\mathrm{s}$，则为 $\dfrac{10+10}{30+10+10} = \mathbf{40.0\%}$。）
+    \item \textbf{增大保护间隔的影响}：\textit{正面}——能容忍更大的无线传播时延（支持更大覆盖半径）以及收发硬件切换时间，进一步降低上下行重叠干扰；\textit{负面}——增加了无效开销时间占比，导致系统有效数据速率和频谱效率下降，同时可能增加传输时延。
+  \end{itemize}
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=2pt]
+  \item Compared to ZP-OFDM, CP-OFDM preserves subcarrier orthogonality inside the FFT window (eliminating both ISI and ICI), turns linear convolution into circular convolution for simple one-tap frequency-domain equalization (avoiding overlap-add/matrix inversion at the receiver), and avoids abrupt transmitter power off/on transients.
+  \item Taking the 3-point FFT of $r[n] = [1+j,\; 1-j,\; -1]$ and zero-padded $h[n] = [1,\; 0.2,\; 0]$:
+  \begin{align*}
+    z[k] &= [1,\;\; 0.1340 - 0.2321j,\;\; 1.8660 + 3.2321j],\\
+    H_f[k] &= [1.2,\;\; 0.9 - 0.1732j,\;\; 0.9 + 0.1732j].
+  \end{align*}
+  Applying one-tap frequency equalization $x[k] = z[k]/H_f[k]$ yields:
+  \[
+    x[n] \approx \mathbf{[0.8333,\;\; 0.1914 - 0.2210j,\;\; 2.6658 + 3.0781j]}.
+  \]
+  \item With $B = 300\;\mathrm{kHz}$ and $N = 3$, the sample duration is $T_s = 1/B = 3.333\;\mu\mathrm{s}$ and useful symbol duration is $T_{\mathrm{useful}} = 3 T_s = 10\;\mu\mathrm{s}$. Since $L_h = 2$, minimum CP is $L_{\mathrm{CP}} = 1$ sample ($3.333\;\mu\mathrm{s}$). Thus:
+  \[
+    T_{\mathrm{total}} = 10 + 3.333 = \mathbf{1.333 \times 10^{-5}\;\mathrm{s}} \;\;(13.33\;\mu\mathrm{s}).
+  \]
+  \item For 16-QAM ($4\;\mathrm{bits/subcarrier}$), $R_c = 0.8$, and $N = 3$:
+  \[
+    R_b = \frac{3 \times 4 \times 0.8}{4 / (300\times 10^3)} = \mathbf{720\;\mathrm{kbps}}.
+  \]
+  \item Across $3$ CP-OFDM symbols (1 UL + 2 DL), useful time $= 30\;\mu\mathrm{s}$ and total CP time $= 10\;\mu\mathrm{s}$. Including one $5\;\mu\mathrm{s}$ guard interval between UL and DL:
+  \[
+    \mathrm{Overhead} = \frac{10 + 5}{30 + 10 + 5} = \frac{15}{45} = \mathbf{33.33\%}
+  \]
+  (or $\frac{10+10}{50} = 40\%$ if two guard intervals are counted per TDD cycle). \textbf{Implication of increasing guard interval:} It provides better protection against UL/DL interference and supports larger propagation delays (wider cell coverage) and relaxed RF switching times, but increases overhead and reduces effective throughput and spectral efficiency.
+\end{enumerate}
+\end{enans}
+
+\clearpage
+
+% =====================================================================
+%                             2025 EXAM PAPER
+% =====================================================================
+\section{2025 年真题解答（Monday December 29, 2025）}
+
+\subsection*{Q1 [25 marks]}
+
+\begin{qprompt}{Q1 (a) [6 marks]}
+Explain the implications of having non-zero DC component in line coding and how it can be addressed.
+\end{qprompt}
+
+\cnans
+\textbf{非零直流分量的危害（Implications）}：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{基线漂移与波形失真（Baseline Wander \& Distortion）}：实际有线传输介质常包含脉冲变压器、交流耦合电容或隔直滤波器，它们会阻断直流（$f=0$）成分，导致脉冲信号通过后出现基线漂移和波形下垂（droop），使接收端判决门限偏移、误码率大幅上升；
+  \item \textbf{功率浪费与设备发热}：直流分量本身不携带任何信息，却白白消耗发射功率，并可能造成变压器磁芯饱和。
+\end{enumerate}
+\textbf{解决方法（How to address）}：(1)  采用\textbf{无直流线路编码}，例如极性码（Polar NRZ）、曼彻斯特码（Manchester）或双极性码（Bipolar / AMI，通过交替翻转 `1` 的极性使正负面积天然抵消）；(2)  采用\textbf{直流平衡块编码}（如 8B/10B）限制运行不平衡度；(3)  使用\textbf{扰码器（Scrambling）}打散长连 `0`/`1`，均衡正负电平统计概率。
+
+\begin{enans}
+\textbf{Implications of a non-zero DC component:}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Baseline wander and distortion:} AC-coupled transmission links, capacitors, and pulse transformers block DC ($f=0$). Removing the DC component causes signal droop and baseline wander at the receiver, shifting decision thresholds and increasing BER.
+  \item \textbf{Wasted power and saturation:} DC power carries no information, wastes energy, and can magnetically saturate coupling transformers.
+\end{itemize}
+\textbf{How to address it:} Use DC-free line codes such as \textbf{Polar NRZ}, \textbf{Manchester coding} (zero average voltage per bit), or \textbf{Bipolar (AMI)} coding (alternating $+A/-A$ for `1's cancels DC); alternatively, apply \textbf{scrambling} or DC-balanced block codes (e.g., 8B/10B) to ensure equal numbers of positive and negative pulses.
+\end{enans}
+
+\begin{qprompt}{Q1 (b) [4 marks]}
+Encode the data sequence $\mathbf{d} = [1001101]$ using Bipolar line coding.
+\end{qprompt}
+
+\cnans
+双极性码（Bipolar / AMI）规则：`0` 映射为零电平 $0$；`1` 在 $+A$ 与 $-A$ 之间严格交替翻转。\\
+对 $\mathbf{d} = [1\;0\;0\;1\;1\;0\;1]$，假设首个 `1` 取 $+A$，则输出电平序列为：
+\[
+\mathbf{[+A,\;\; 0,\;\; 0,\;\; -A,\;\; +A,\;\; 0,\;\; -A]}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, x=1.05cm, y=0.85cm, font=\footnotesize]
+  \draw[->] (0,0) -- (7.6,0) node[right] {$t$};
+  \draw[->] (0,-1.4) -- (0,1.5) node[above] {Amplitude};
+  \node[left] at (0,1) {$+A$};
+  \node[left] at (0,0) {$0$};
+  \node[left] at (0,-1) {$-A$};
+  \foreach \i/\b in {0/1, 1/0, 2/0, 3/1, 4/1, 5/0, 6/1} {
+    \draw[dashed, gray!45] (\i+1,-1.15) -- (\i+1,1.25);
+    \node[above] at (\i+0.5,1.2) {\textbf{\b}};
+  }
+  \draw[very thick, blue!80!black]
+    (0,1) -- (1,1) -- (1,0) -- (3,0) -- (3,-1) -- (4,-1) -- (4,1) -- (5,1) -- (5,0) -- (6,0) -- (6,-1) -- (7,-1) -- (7,0);
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+Using Bipolar (Alternate Mark Inversion, AMI) line coding—where `0' maps to $0$ and consecutive `1's alternate between $+A$ and $-A$ (starting with $+A$)—the sequence $\mathbf{d} = [1001101]$ is encoded as:
+\[
+\mathbf{[+A,\;\; 0,\;\; 0,\;\; -A,\;\; +A,\;\; 0,\;\; -A]}
+\]
+(see labelled waveform above).
+\end{enans}
+
+\begin{qprompt}{Q1 (c) [8 marks]}
+Prove that the power spectral density of Polar NRZ line coding is $p(f) = A^2 T_b \sinc^2(f T_b)$. Hint: the Fourier transform of NRZ pulse is $x(f) = T_b \sinc(f T_b)$.
+\end{qprompt}
+
+\cnans
+按第 8 讲维纳-辛钦关系（Wiener-Khintchine Relation）严格分三步证明：
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{写出维纳-辛钦通用 PSD 公式}：
+  \[
+    p(f) = \frac{1}{T_b}|x(f)|^2 \sum_{n=-\infty}^{\infty} R_A(n) e^{-j2\pi f n T_b},
+  \]
+  其中 $x(f) = T_b \sinc(f T_b)$ 为单位矩形 NRZ 脉冲的傅里叶变换，$R_A(n) = E[a_k a_{k-n}]$ 为幅度序列的离散自相关函数。
+  \item \textbf{求极性 NRZ 幅度序列的自相关函数 $R_A(n)$}：假设输入比特独立且等概（$P(1) = P(0) = 1/2$），极性 NRZ 的脉冲幅度 $a_k \in \{+A, -A\}$ 等概出现：
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item 当 $n = 0$ 时：$R_A(0) = E[a_k^2] = (+A)^2\cdot\frac{1}{2} + (-A)^2\cdot\frac{1}{2} = A^2$；
+    \item 当 $n \neq 0$ 时：由于不同比特相互独立，$(a_k, a_{k-n})$ 四种等概组合 $(+A,+A)$、$(+A,-A)$、$(-A,+A)$、$(-A,-A)$ 的概率各为 $1/4$，故
+    \[
+      R_A(n) = E[a_k a_{k-n}] = \frac{1}{4}\bigl(A^2 - A^2 - A^2 + A^2\bigr) = 0.
+    \]
+  \end{itemize}
+  \item \textbf{代入化简}：由于仅 $n = 0$ 项非零（$e^0 = 1$），代入维纳-辛钦公式得：
+  \[
+    p(f) = \frac{1}{T_b}\bigl[T_b \sinc(f T_b)\bigr]^2 \cdot R_A(0) = \frac{1}{T_b}\cdot T_b^2 \sinc^2(f T_b)\cdot A^2 = \mathbf{A^2 T_b \sinc^2(f T_b)}. \quad \blacksquare
+  \]
+\end{enumerate}
+
+\begin{enans}
+By the Wiener--Khintchine relation, the PSD of a random pulse train is:
+\[
+p(f) = \frac{1}{T_b}|x(f)|^2 \sum_{n=-\infty}^{\infty} R_A(n) e^{-j2\pi f n T_b},
+\]
+where $R_A(n) = E[a_k a_{k-n}]$ is the autocorrelation of the pulse amplitudes. For Polar NRZ with independent, equiprobable bits, $a_k \in \{+A, -A\}$ with $P(+A) = P(-A) = 1/2$:
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item For $n = 0$: $R_A(0) = E[a_k^2] = \frac{1}{2}(+A)^2 + \frac{1}{2}(-A)^2 = A^2$.
+  \item For $n \neq 0$: by independence, the four equiprobable pairs $(+A,+A),(+A,-A),(-A,+A),(-A,-A)$ give $R_A(n) = \frac{1}{4}(A^2 - A^2 - A^2 + A^2) = 0$.
+\end{itemize}
+Substituting $R_A(n)$ and $x(f) = T_b\sinc(f T_b)$ into the PSD formula, only the $n = 0$ term survives:
+\[
+p(f) = \frac{1}{T_b}\bigl(T_b\sinc(f T_b)\bigr)^2 \cdot A^2 = \mathbf{A^2 T_b \sinc^2(f T_b)}. \quad \text{Q.E.D.}
+\]
+\end{enans}
+
+\begin{qprompt}{Q1 (d) [7 marks]}
+Design a single mobile cell with $5\;\mathrm{MHz}$ bandwidth. User devices use simple, inexpensive receivers that can operate across multiple frequency bands, and each user is allocated a time slot spanning the full frequency. Select and justify the most appropriate multiple-access and duplexing scheme, explain if a duplexer is required, and illustrate with a labelled time--frequency diagram.
+\end{qprompt}
+
+\cnans
+抓住题干中三个核心线索：
+\begin{enumerate}[leftmargin=1.5em, itemsep=1pt]
+  \item \textbf{多址方式选 TDMA}：题目明确指出“each user is allocated a time slot spanning the full frequency（每用户分到一个跨越全 $5\;\mathrm{MHz}$ 带宽的时隙）”，这正是时分多址（TDMA）的定义。
+  \item \textbf{双工方式选 TDD}：小区仅给定单一的 $5\;\mathrm{MHz}$ 非成对频段，且要求用户终端使用\textbf{简单廉价的接收机}。TDD 让上下行共享同一 $5\;\mathrm{MHz}$ 频段、分时交替收发，无需成对频谱，且收发机结构简单便宜。
+  \item \textbf{不需要双工器（No duplexer required）}：在 TDMA-TDD 中，终端不会在同一时刻既发又收，只需一个廉价高速\textbf{射频开关（RF switch）}在发/收时隙间切换即可，省去了昂贵且引入插入损耗的双工器。
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\scriptsize]
+  \draw[->] (0,0) -- (9.0,0) node[right] {Time $t$};
+  \draw[->] (0,0) -- (0,2.5) node[above] {Frequency $f$};
+  % Bandwidth brace
+  \draw[<->] (-0.35,0.2) -- (-0.35,2.0) node[midway, left] {$5\;\mathrm{MHz}$};
+  % DL frame
+  \draw[fill=blue!20] (0.2,0.2) rectangle (1.3,2.0) node[midway, align=center] {User 1\\(DL)};
+  \draw[fill=blue!12] (1.3,0.2) rectangle (2.4,2.0) node[midway, align=center] {User 2\\(DL)};
+  \draw[fill=blue!28] (2.4,0.2) rectangle (3.5,2.0) node[midway, align=center] {User 3\\(DL)};
+  % Guard time
+  \draw[fill=gray!20] (3.5,0.2) rectangle (3.95,2.0) node[midway, rotate=90, font=\tiny] {Guard Time};
+  % UL frame
+  \draw[fill=orange!25] (3.95,0.2) rectangle (5.05,2.0) node[midway, align=center] {User 1\\(UL)};
+  \draw[fill=orange!15] (5.05,0.2) rectangle (6.15,2.0) node[midway, align=center] {User 2\\(UL)};
+  \draw[fill=orange!35] (6.15,0.2) rectangle (7.25,2.0) node[midway, align=center] {User 3\\(UL)};
+  \draw[fill=gray!20] (7.25,0.2) rectangle (7.7,2.0) node[midway, rotate=90, font=\tiny] {Guard Time};
+  \node at (8.2,1.1) {$\cdots$};
+  % Braces
+  \draw[decorate, decoration={brace, amplitude=4pt}] (0.2,2.08) -- (3.5,2.08) node[midway, above=4pt] {Downlink Slots};
+  \draw[decorate, decoration={brace, amplitude=4pt}] (3.95,2.08) -- (7.25,2.08) node[midway, above=4pt] {Uplink Slots};
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+\textbf{Selected Scheme: TDMA-TDD (Time Division Multiple Access with Time Division Duplexing).}
+\begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+  \item \textbf{Multiple Access (TDMA):} Each user is allocated a dedicated time slot spanning the entire $5\;\mathrm{MHz}$ bandwidth, matching TDMA directly.
+  \item \textbf{Duplexing (TDD):} Because only a single unpaired $5\;\mathrm{MHz}$ band is given and user devices must be simple and inexpensive, TDD is ideal—uplink and downlink share the same $5\;\mathrm{MHz}$ band in separate time slots separated by guard times.
+  \item \textbf{Duplexer requirement:} \textbf{No duplexer is required.} Since transmission and reception never occur simultaneously in TDMA-TDD, a simple, low-cost RF switch replaces the expensive duplexer. (Refer to the labelled time--frequency diagram above.)
+\end{itemize}
+\end{enans}
+
+% ---------- 2025 Q2 ----------
+\subsection*{Q2 [25 marks]}
+
+\begin{qprompt}{Q2 (a) [6 marks]}
+Explain two resource allocation strategies in mobile communications.
+\end{qprompt}
+
+\cnans
+直接对应第 9 讲（9-5-1 节）经典无线调度策略，任选两个展开讲清机制、优点与不足（推荐 \textbf{Round Robin (RR)} 与 \textbf{Proportional Fair (PF)}，或配 Max Throughput）：
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{轮询调度（Round Robin, RR）}：调度器按固定循环顺序轮流为每个用户分配相等的时频资源块，不考虑各用户的瞬时信道质量。优点是实现极简且\textbf{绝对公平}；缺点是忽略信道好坏，导致系统总吞吐量与频谱效率较低。
+  \item \textbf{比例公平调度（Proportional Fair, PF）}：综合考量用户瞬时可达速率 $R_i(t)$ 与历史平均吞吐量 $\bar{R}_i(t)$，优先调度比值 $R_i(t)/\bar{R}_i(t)$ 最大的用户。当某用户相对自身平均水平处于信道波峰时优先获配资源，既利用多用户分集提高了总吞吐量，又保证小区边缘用户不会长期“饿死”，在效率与公平之间取得最佳折中（亦可选写\textbf{最大吞吐量调度 Max Throughput}：始终调度瞬时信道最好的用户，总吞吐量最高但边缘用户易被饿死）。
+\end{enumerate}
+
+\begin{enans}
+Two widely used resource allocation (scheduling) strategies in mobile communications are:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Round Robin (RR):} Allocates equal radio resources to all active users in a fixed cyclic order regardless of their channel conditions. \textit{Pros:} Simple to implement and guarantees absolute resource fairness. \textit{Cons:} Ignores instantaneous channel quality, yielding low overall system throughput and spectral efficiency.
+  \item \textbf{Proportional Fair (PF):} Schedules the user maximizing the ratio $R_i(t)/\bar{R}_i(t)$ (instantaneous achievable rate divided by historical average throughput). \textit{Pros:} Exploits multi-user diversity by serving users near their channel peaks while preventing cell-edge users from starving (as their $\bar{R}_i(t)$ decreases over time), achieving an effective balance between throughput and fairness.
+\end{enumerate}
+\textit{(Alternative valid strategy: \textbf{Max Throughput}, which always serves the user with the highest instantaneous channel quality—maximizing total cell throughput at the cost of starving cell-edge users.)}
+\end{enans}
+
+\begin{qprompt}{Q2 (b) [14 marks]}
+Consider a $(6,3)$ code with $\mathbf{G} = \begin{bmatrix} 1 & 0 & 1 & 1 & 0 & 0 \\ 1 & 1 & 0 & 0 & 1 & 0 \\ 0 & 1 & 1 & 0 & 0 & 1 \end{bmatrix}$.\\
+(i) Determine the codeword for $\mathbf{m} = [1\;0\;1]$. [2]\\
+(ii) Find the parity check matrix $\mathbf{H}$. [4]\\
+(iii) Determine whether $\mathbf{r} = [1\;0\;0\;1\;0\;1]$ is a valid codeword. If not, analyse the syndrome and use Table Q2 to find the correct codeword. [8]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item $\mathbf{m} = [1\;0\;1]$，对应码字为 $\mathbf{G}$ 的第 1 行与第 3 行模 2 相加：
+  \[
+    \mathbf{u} = \mathbf{m}\mathbf{G} = [1\;0\;1\;1\;0\;0] \oplus [0\;1\;1\;0\;0\;1] = \mathbf{[1\;1\;0\;1\;0\;1]}.
+  \]
+  \item 因 $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$，故 $\mathbf{H} = [\mathbf{I}_3 \mid \mathbf{P}^T]$：
+  \[
+    \mathbf{H} = \begin{bmatrix}
+      1 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 1 & 1 & 0 & 1
+    \end{bmatrix}.
+  \]
+  \item 计算接收向量 $\mathbf{r} = [1\;0\;0\;1\;0\;1]$ 的伴随式：
+  \[
+    \mathbf{S} = \mathbf{r}\mathbf{H}^T = [1\;0\;0\;1\;0\;1] \begin{bmatrix}
+      1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1
+    \end{bmatrix}
+    = [1\oplus 1,\;\; 1,\;\; 1\oplus 1] = \mathbf{[0\;1\;0]} \neq [0\;0\;0].
+  \]
+  因伴随式非零，故 $\mathbf{r}$ \textbf{不是合法码字}。\\
+  查 Table Q2 可知，伴随式 $\mathbf{S} = [0\;1\;0]$ 对应的错误图样为 $\mathbf{e} = [0\;1\;0\;0\;0\;0]$（且恰好匹配 $\mathbf{H}$ 的第 2 列，说明第 2 位发生单比特翻转）。将其与 $\mathbf{r}$ 模 2 相加纠正错误：
+  \[
+    \hat{\mathbf{u}} = \mathbf{r} \oplus \mathbf{e} = [1\;0\;0\;1\;0\;1] \oplus [0\;1\;0\;0\;0\;0] = \mathbf{[1\;1\;0\;1\;0\;1]}.
+  \]
+  验证：$\hat{\mathbf{u}}\mathbf{H}^T = [0\;0\;0]$，且正好是 (i) 中 $\mathbf{m}=[1\;0\;1]$ 的合法码字。
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\roman*), leftmargin=1.8em, itemsep=2pt]
+  \item $\mathbf{u} = \mathbf{m}\mathbf{G} = [1\;0\;1]\mathbf{G} = [1\;0\;1\;1\;0\;0] \oplus [0\;1\;1\;0\;0\;1] = \mathbf{[1\;1\;0\;1\;0\;1]}$.
+  \item Since $\mathbf{G} = [\mathbf{P} \mid \mathbf{I}_3]$, the parity check matrix is $\mathbf{H} = [\mathbf{I}_3 \mid \mathbf{P}^T]$:
+  \[
+    \mathbf{H} = \begin{bmatrix}
+      1 & 0 & 0 & 1 & 1 & 0 \\
+      0 & 1 & 0 & 0 & 1 & 1 \\
+      0 & 0 & 1 & 1 & 0 & 1
+    \end{bmatrix}.
+  \]
+  \item Computing the syndrome (modulo-2): $\mathbf{S} = \mathbf{r}\mathbf{H}^T = [0\;1\;0] \neq [0\;0\;0]$, so $\mathbf{r}$ is \textbf{not a valid codeword}. Looking up syndrome \texttt{010} in Table Q2 (which also matches the 2nd column of $\mathbf{H}$) gives the error pattern $\mathbf{e} = [0\;1\;0\;0\;0\;0]$ (a single-bit error in position 2). Correcting $\mathbf{r}$ yields:
+  \[
+    \hat{\mathbf{u}} = \mathbf{r} \oplus \mathbf{e} = [1\;0\;0\;1\;0\;1] \oplus [0\;1\;0\;0\;0\;0] = \mathbf{[1\;1\;0\;1\;0\;1]}.
+  \]
+\end{enumerate}
+\end{enans}
+
+\begin{qprompt}{Q2 (c) [5 marks]}
+Design a $3.5\;\mathrm{GHz}$ point-to-point wireless link: $G_t = 15\;\mathrm{dBi}$, $G_r = 12\;\mathrm{dBi}$, receiver sensitivity $-92\;\mathrm{dBm}$, $6\;\mathrm{km}$ free-space path. Determine the minimum transmit power required to achieve a link margin of $4\;\mathrm{dB}$.
+\end{qprompt}
+
+\cnans
+第一步，求 $3.5\;\mathrm{GHz}$、$6\;\mathrm{km}$ 自由空间路径损耗：
+\[
+L_p = 92.4 + 20\log_{10}(6) + 20\log_{10}(3.5) = 92.4 + 15.56 + 10.88 = \mathbf{118.84\;\mathrm{dB}} \quad (\text{精确式：}118.89\;\mathrm{dB}).
+\]
+第二步，为达到 $4\;\mathrm{dB}$ 链路余量，要求最小接收功率为 $P_{r,\min} = S_{\mathrm{rx}} + \mathrm{Margin} = -92 + 4 = -88\;\mathrm{dBm}$。\\
+第三步，代入链路预算方程 $P_r = P_t + G_t + G_r - L_p$ 解出最小发射功率：
+\[
+P_{t,\min} = P_{r,\min} + L_p - G_t - G_r = -88 + 118.84 - 15 - 12 = \mathbf{3.84\;\mathrm{dBm}} \quad (\text{精确式：}\mathbf{3.89\;\mathrm{dBm}}).
+\]
+
+\begin{enans}
+First, compute the FSPL at $f = 3.5\;\mathrm{GHz}$ and $D = 6\;\mathrm{km}$:
+\[
+L_p = 92.4 + 20\log_{10}(6) + 20\log_{10}(3.5) \approx 118.84\;\mathrm{dB} \quad (\text{exact: } 118.89\;\mathrm{dB}).
+\]
+To achieve a $4\;\mathrm{dB}$ link margin above $-92\;\mathrm{dBm}$ sensitivity, the required received power is $P_{r,\min} = -92 + 4 = -88\;\mathrm{dBm}$. From $P_r = P_t + G_t + G_r - L_p$:
+\[
+P_{t,\min} = -88 + 118.84 - 15 - 12 = \mathbf{3.84\;\mathrm{dBm}} \quad (\text{exact: } \mathbf{3.89\;\mathrm{dBm}}).
+\]
+\end{enans}
+
+% ---------- 2025 Q3 ----------
+\subsection*{Q3 [25 marks]}
+
+\begin{qprompt}{Q3 (a) [5 marks]}
+Consider a communication receiver with a matched filter and a maximum likelihood detector; draw a figure to show the process including the two components.
+\end{qprompt}
+
+\cnans
+接收机两阶段结构（对应第 11 讲 11-1 节）：含噪接收波形 $r(t) = s_i(t) + n(t)$ 先进入\textbf{匹配滤波器} $h(t) = s(T-t)$，在符号周期末 $t = T$ 处\textbf{抽样}输出标量检验统计量 $z(T)$，再送入\textbf{最大似然（ML）检测器}与最优门限 $\gamma_0$ 比较，判决输出估计符号 $\hat{s}_i$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+  \node (in) {$r(t) = s_i(t) + n(t)$};
+  \node[draw, rectangle, minimum width=2.4cm, minimum height=1.0cm, right=0.8cm of in, align=center, fill=SoftBg] (mf) {\textbf{Matched Filter}\\$h(t)=s(T-t)$};
+  \node[draw, circle, inner sep=2.5pt, right=0.85cm of mf] (samp) {$\times$};
+  \node[below=0.55cm of samp, align=center, font=\scriptsize] (clk) {Sampler\\$t = T$};
+  \node[draw, rectangle, minimum width=2.7cm, minimum height=1.0cm, right=1.0cm of samp, align=center, fill=SoftBg] (ml) {\textbf{Maximum Likelihood}\\\textbf{Detector} ($\gamma_0$)};
+  \node[right=0.85cm of ml] (out) {$\hat{s}_i$ (Detected Bit)};
+
+  \draw[->] (in) -- (mf);
+  \draw[->] (mf) -- node[above, font=\scriptsize] {$z(t)$} (samp);
+  \draw[->] (clk) -- (samp);
+  \draw[->] (samp) -- node[above, font=\scriptsize] {$z(T)$} (ml);
+  \draw[->] (ml) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+Refer to the receiver block diagram above: the noisy received waveform $r(t) = s_i(t) + n(t)$ first passes through the \textbf{Matched Filter} $h(t) = s(T-t)$, is sampled at $t = T$ to obtain the test statistic $z(T)$, and is then processed by the \textbf{Maximum Likelihood (ML) Detector} (comparing $z(T)$ against the optimal threshold $\gamma_0$) to output the estimated symbol $\hat{s}_i$.
+\end{enans}
+
+\begin{qprompt}{Q3 (b) [5 marks]}
+What is the function of the matched filter at the receiver side?
+\end{qprompt}
+
+\cnans
+匹配滤波器在接收端的核心功能是：在加性白高斯噪声（AWGN）信道下，通过与已知发送波形相匹配的冲激响应 $h(t) = k s(T-t)$，有效抑制带外噪声并汇聚有用信号能量，使\textbf{符号末抽样时刻 $t = T$ 处的输出瞬时信噪比达到理论最大值 $\max(S/N)_T = 2E/N_0$}，从而将连续波形压缩为最优检验统计量 $z(T)$，最小化后续检测器的误比特率（BER）。
+
+\begin{enans}
+The function of the matched filter at the receiver is to \textbf{maximize the output Signal-to-Noise Ratio (SNR)} at the symbol sampling instant $t = T$ in the presence of Additive White Gaussian Noise (AWGN), achieving the theoretical maximum $\max(S/N)_T = 2E/N_0$. By suppressing out-of-band noise while coherently collecting the signal energy into the test statistic $z(T)$, it minimizes the probability of bit error (BER) at the subsequent detector.
+\end{enans}
+
+\begin{qprompt}{Q3 (c) [5 marks]}
+Fig. Q3-1 shows the waveform of the matched filter $h(t) = s(T - t)$ (ramping slowly up from $0$ to peak, then dropping steeply to $0$ at $T_b$). Draw a figure to show the original transmitted signal waveform $s(t)$.
+\end{qprompt}
+
+\cnans
+由于 $h(t) = s(T_b - t)$，反解即得 $s(t) = h(T_b - t)$：把图 Q3-1 中的三角形关于中垂线 $t = T_b/2$ \textbf{左右镜像翻转}即可！原图中 $h(t)$ 是“左缓右陡”（从 $0$ 缓慢上升到靠近 $T_b$ 的峰值，再陡峭下降到 $T_b$），因此原发送信号 $s(t)$ 是\textbf{“左陡右缓”}（从 $0$ 处陡峭上升至峰值，再线性缓慢下降至 $T_b$ 处回到 $0$）。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+  \draw[->] (0,0) -- (4.8,0) node[right] {$t$};
+  \draw[->] (0,0) -- (0,2.5) node[above] {$s(t)$};
+  \node[below] at (0,0) {$0$};
+  \node[below] at (3.8,0) {$T_b$};
+  \draw[very thick, blue!80!black] (0,0) -- (1.0,1.9) -- (3.8,0);
+  \draw[dashed, gray!60] (1.0,0) -- (1.0,1.9);
+  \node[above right, blue!80!black] at (1.1,1.7) {Original signal $s(t) = h(T_b - t)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enans}
+Since the matched filter impulse response is $h(t) = s(T_b - t)$ for $0 \le t \le T_b$, the original transmitted waveform is obtained by time-reversing and shifting $h(t)$ over $[0, T_b]$, i.e., $s(t) = h(T_b - t)$ (mirroring Fig. Q3-1 horizontally about $t = T_b/2$). As shown above, $s(t)$ rises steeply from $0$ to its peak near the start of the interval and then ramps linearly down to $0$ at $t = T_b$.
+\end{enans}
+
+\begin{qprompt}{Q3 (d) [5 marks]}
+Consider a BPSK signal modulated as the waveform in Fig. Q3-2 ($s_1(t) = +0.3$, $s_2(t) = -0.3$ on $[0, T]$) transmitted through an AWGN channel with noise power $-20\;\mathrm{dBW}$. Calculate the bit error rate.
+\end{qprompt}
+
+\cnans
+本题与课程第 11 讲例题 L11-E2 完全一致！\\
+将噪声功率 $-20\;\mathrm{dBW}$ 换算为线性方差与标准差：
+\[
+\sigma_0^2 = 10^{-20/10} = 10^{-2} = 0.01\;\mathrm{W}, \qquad \sigma_0 = \sqrt{0.01} = 0.1.
+\]
+已知两反相电平为 $a_1 = +0.3$ 与 $a_2 = -0.3$，代入等概二进制 AWGN 误比特率公式：
+\[
+\mathrm{BER} = P_B = Q\left(\frac{a_1 - a_2}{2\sigma_0}\right) = Q\left(\frac{0.3 - (-0.3)}{2 \times 0.1}\right) = Q(3) \approx \mathbf{1.35 \times 10^{-3}}.
+\]
+
+\begin{enans}
+Converting the AWGN noise power from $\mathrm{dBW}$ to linear watts gives the noise variance and standard deviation:
+\[
+\sigma_0^2 = 10^{-20/10} = 0.01\;\mathrm{W} \implies \sigma_0 = \sqrt{0.01} = 0.1.
+\]
+With antipodal signal amplitudes $a_1 = +0.3$ and $a_2 = -0.3$, the Bit Error Rate is:
+\[
+\mathrm{BER} = Q\left(\frac{a_1 - a_2}{2\sigma_0}\right) = Q\left(\frac{0.3 - (-0.3)}{2 \times 0.1}\right) = Q(3) \approx \mathbf{1.35 \times 10^{-3}}.
+\]
+\end{enans}
+
+\begin{qprompt}{Q3 (e) [5 marks]}
+Transmitted bits: \texttt{[1100 1010 1010 1001 0111]}, detected bits: \texttt{[1100 1100 1010 0001 0101]}. Calculate BER and SER for 16-PSK.
+\end{qprompt}
+
+\cnans
+共 $20$ 比特，逐位对比有 $4$ 处比特错误（第 6、7、13、19 位）；16-PSK 每符号携带 $\log_2 16 = 4$ 比特，共 $5$ 个符号，其中第 2、4、5 个符号含错（共 $3$ 个符号出错）：
+\[
+\mathrm{BER} = \frac{4}{20} = \mathbf{0.20}, \qquad \mathrm{SER}_{\mathrm{16\text{-}PSK}} = \frac{3}{5} = \mathbf{0.60}.
+\]
+
+\begin{enans}
+Out of $20$ transmitted bits, $4$ bits are in error (positions 6, 7, 13, and 19). For 16-PSK ($4\;\mathrm{bits/symbol}$, $5$ symbols total), symbols 2, 4, and 5 contain at least one bit error ($3$ symbol errors). Therefore:
+\[
+\mathrm{BER} = \frac{4}{20} = \mathbf{0.20}\;(20\%), \qquad \mathrm{SER} = \frac{3}{5} = \mathbf{0.60}\;(60\%).
+\]
+\end{enans}
+
+% ---------- 2025 Q4 ----------
+\subsection*{Q4 [25 marks]}
+
+\begin{qprompt}{Q4 (a)--(e) [25 marks]}
+ISI-free CP-OFDM system with components: TX (modulation, coding, CP-OFDM); RX (channel equaliser, CP-OFDM, demodulation, decoding). Modulated signal $s[n] = [1.5,\; 3,\; 1]$, $N = 3$ subcarriers, time-domain channel $h[n] = [1,\; 0.5]$.\\
+(a) Draw a figure showing the components in correct processing order at both TX and RX. [5]\\
+(b) Design the shortest CP-OFDM signal $r[n]$ in vector form to achieve ISI-free transmission. [5]\\
+(c) Calculate the signal $b[n]$ before the channel equaliser in vector form. [5]\\
+(d) Calculate the signal $e[n]$ after the equaliser in vector form. [5]\\
+(e) With 16-PSK and coding rate $0.5$, calculate the minimum bandwidth to achieve data rate $R = 300\;\mathrm{bit/s}$. [5]
+\end{qprompt}
+
+\cnans
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=3pt]
+  \item \textbf{发射端与接收端模块顺序}：\\
+  发射端（TX）：\textbf{Coding（信道编码） $\to$ Modulation（调制） $\to$ CP-OFDM（IFFT + 添加 CP）}；\\
+  接收端（RX）：\textbf{CP-OFDM（去除 CP + FFT） $\to$ Channel Equaliser（频域均衡） $\to$ Demodulation（解调） $\to$ Decoding（译码）}。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, font=\scriptsize, node distance=0.45cm]
+  \tikzset{blk/.style={draw, rectangle, minimum height=0.8cm, minimum width=1.45cm, align=center, fill=SoftBg}}
+  % TX row
+  \node[blk] (cod) {Coding};
+  \node[blk, right=of cod] (mod) {Modulation};
+  \node[blk, right=of mod, minimum width=1.9cm] (ofdmtx) {CP-OFDM\\(IFFT + Add CP)};
+  \node[blk, right=0.6cm of ofdmtx, fill=orange!15] (ch) {Channel\\$h[n]$};
+  % RX row
+  \node[blk, below=1.0cm of ch, minimum width=2.0cm] (ofdmrx) {CP-OFDM\\(Rem CP + FFT)};
+  \node[blk, left=of ofdmrx, minimum width=1.65cm] (eq) {Channel\\Equaliser};
+  \node[blk, left=of eq] (demod) {Demodulation};
+  \node[blk, left=of demod] (dec) {Decoding};
+
+  \draw[->] (cod) -- (mod);
+  \draw[->] (mod) -- node[above, font=\tiny] {$s[n]$} (ofdmtx);
+  \draw[->] (ofdmtx) -- node[above, font=\tiny] {$r[n]$} (ch);
+  \draw[->] (ch) -- (ofdmrx);
+  \draw[->] (ofdmrx) -- node[above, font=\tiny] {$b[n]$} (eq);
+  \draw[->] (eq) -- node[above, font=\tiny] {$e[n]$} (demod);
+  \draw[->] (demod) -- (dec);
+\end{tikzpicture}
+\end{center}
+
+  \item \textbf{设计最短无 ISI 发送信号 $r[n]$}：对调制符号 $s[n] = [1.5,\; 3,\; 1]$ 作 3 点标准 IFFT 得 $\tilde{s}[n]$：
+  \begin{align*}
+    \tilde{s}[0] &= \frac{1}{3}(1.5 + 3 + 1) = \frac{11}{6} \approx 1.8333,\\
+    \tilde{s}[1] &= \frac{1}{3}\Bigl[1.5 + 3\Bigl(-\frac{1}{2} + j\frac{\sqrt{3}}{2}\Bigr) + 1\Bigl(-\frac{1}{2} - j\frac{\sqrt{3}}{2}\Bigr)\Bigr] = -\frac{1}{6} + j\frac{\sqrt{3}}{3} \approx -0.1667 + 0.5774j,\\
+    \tilde{s}[2] &= \frac{1}{3}\Bigl[1.5 + 3\Bigl(-\frac{1}{2} - j\frac{\sqrt{3}}{2}\Bigr) + 1\Bigl(-\frac{1}{2} + j\frac{\sqrt{3}}{2}\Bigr)\Bigr] = -\frac{1}{6} - j\frac{\sqrt{3}}{3} \approx -0.1667 - 0.5774j.
+  \end{align*}
+  信道 $h[n] = [1,\; 0.5]$ 长度为 $L_h = 2$，所需最短循环前缀长度为 $L_{\mathrm{CP,min}} = L_h - 1 = 1$ 个样点。将末尾样点 $\tilde{s}[2]$ 复制至开头，得最短无 ISI 发送向量：
+  \[
+    r[n] \approx \mathbf{[-0.1667 - 0.5774j,\;\; 1.8333,\;\; -0.1667 + 0.5774j,\;\; -0.1667 - 0.5774j]}
+  \]
+  （注：若用未归一化 IDFT，各项乘 3 得 $[-0.5-1.7321j,\; 5.5,\; -0.5+1.7321j,\; -0.5-1.7321j]$。）
+
+  \item \textbf{均衡器之前的信号 $b[n]$}：将 $h[n]$ 补零至 $N=3$ 得 $[1,\; 0.5,\; 0]$ 并作 3 点 FFT：
+  \begin{align*}
+    H_f[0] &= 1 + 0.5 = 1.5,\\
+    H_f[1] &= 1 + 0.5(-0.5 - 0.8660j) = 0.75 - 0.4330j,\\
+    H_f[2] &= 1 + 0.5(-0.5 + 0.8660j) = 0.75 + 0.4330j.
+  \end{align*}
+  去除 CP 并经 FFT 后，在均衡器前满足 $b[n] = H_f[n]\cdot s[n]$：
+  \[
+    b[n] = \bigl[1.5\times 1.5,\; (0.75-0.4330j)\times 3,\; (0.75+0.4330j)\times 1\bigr]
+         = \mathbf{[2.25,\;\; 2.25 - 1.2990j,\;\; 0.75 + 0.4330j]}.
+  \]
+
+  \item \textbf{均衡器之后的信号 $e[n]$}：在无噪声条件下，单抽头频域均衡 $e[n] = b[n] / H_f[n]$ 精确恢复出原始频域调制符号：
+  \[
+    e[n] = \frac{b[n]}{H_f[n]} = \mathbf{[1.5,\;\; 3,\;\; 1]} = s[n].
+  \]
+
+  \item \textbf{达到 $R = 300\;\mathrm{bit/s}$ 的最小带宽}：每个 CP-OFDM 符号承载的有效信息比特数为
+  \[
+    N_{\mathrm{info}} = N \cdot (\log_2 16) \cdot R_c = 3 \times 4 \times 0.5 = 6\;\mathrm{bits/symbol}.
+  \]
+  每个含最短 CP（$L_{\mathrm{CP}}=1$）的 OFDM 符号共包含 $N + L_{\mathrm{CP}} = 3 + 1 = 4$ 个离散采样点，每点时长 $T_s = 1/B$，故单符号总时长 $T_{\mathrm{total}} = 4/B$。代入速率公式：
+  \[
+    R = \frac{N_{\mathrm{info}}}{T_{\mathrm{total}}} = \frac{6}{4 / B} = 1.5\,B = 300\;\mathrm{bit/s}
+    \implies B_{\min} = \frac{300}{1.5} = \mathbf{200\;\mathrm{Hz}}.
+  \]
+\end{enumerate}
+
+\begin{enans}
+\begin{enumerate}[label=(\alph*), leftmargin=1.8em, itemsep=2pt]
+  \item Refer to the block diagram above: \textbf{TX:} Coding $\to$ Modulation $\to$ CP-OFDM (IFFT + Add CP); \textbf{RX:} CP-OFDM (Remove CP + FFT) $\to$ Channel Equaliser $\to$ Demodulation $\to$ Decoding.
+  \item Taking the 3-point IFFT of $s[n] = [1.5,\; 3,\; 1]$ yields $\tilde{s}[n] \approx [1.8333,\; -0.1667+0.5774j,\; -0.1667-0.5774j]$. Since $L_h = 2$, the shortest ISI-free CP length is $L_{\mathrm{CP}} = L_h - 1 = 1$ sample. Prepending $\tilde{s}[2]$ gives:
+  \[
+    r[n] \approx \mathbf{[-0.1667 - 0.5774j,\;\; 1.8333,\;\; -0.1667 + 0.5774j,\;\; -0.1667 - 0.5774j]}.
+  \]
+  \item Taking the 3-point FFT of $[1,\; 0.5,\; 0]$ gives $H_f[n] = [1.5,\; 0.75-0.4330j,\; 0.75+0.4330j]$. After CP removal and FFT (before the equaliser), $b[n] = H_f[n]\cdot s[n]$:
+  \[
+    b[n] = \mathbf{[2.25,\;\; 2.25 - 1.2990j,\;\; 0.75 + 0.4330j]}.
+  \]
+  \item After ideal one-tap frequency-domain equalization ($e[n] = b[n]/H_f[n]$), the original modulated symbols are exactly recovered:
+  \[
+    e[n] = \mathbf{[1.5,\;\; 3,\;\; 1]}.
+  \]
+  \item Each CP-OFDM symbol carries $N\cdot (\log_2 16)\cdot R_c = 3 \times 4 \times 0.5 = 6$ information bits and spans $N + L_{\mathrm{CP}} = 3 + 1 = 4$ samples, so $T_{\mathrm{total}} = 4/B$. Setting $R = 300\;\mathrm{bit/s}$:
+  \[
+    R = \frac{6}{4/B} = 1.5 B = 300 \implies B_{\min} = \mathbf{200\;\mathrm{Hz}}.
+  \]
+\end{enumerate}
+\end{enans}
+
+\end{document}

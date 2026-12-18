@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "EMFT/EMFT Chapter 8 P II.md",
+                "file": "CCD/CCD-README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "EMFT Chapter 8 P II"
+              "title": "CCD-README"
             }
           }
         ]
@@ -183,12 +183,15 @@
       "bases:新建数据库": false
     }
   },
-  "active": "1ce8cbbebb36de4b",
+  "active": "7670f761837b200b",
   "lastOpenFiles": [
+    "DSP/DSP Chapter 2.md",
+    "DSP/DSP Chapter 3 I.md",
+    "EMFT/EMFT Chapter 8 P I.md",
+    "EMFT/EMFT Chapter 8 P II.md",
     "EMFT/EMFT Chapter 4.md",
     "EMFT/EMFT Chapter 2.md",
     "EMFT/EMFT Chapter 7.md",
-    "EMFT/EMFT Chapter 8 P I.md",
     "EMFT/EMFT Chapter 3 P I.md"
   ]
 }
